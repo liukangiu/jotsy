@@ -42,6 +42,70 @@ jobs:
             printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
             printf 'storeFile=fork-release.jks\n'
           } > android/key.properties
+      - name: Write Android runtime secrets
+        env:
+          AMAP_WEB_API_KEY: ${{ secrets.AMAP_WEB_API_KEY }}
+          QWEATHER_CREDENTIAL_ID: ${{ secrets.QWEATHER_CREDENTIAL_ID }}
+          QWEATHER_API_KEY: ${{ secrets.QWEATHER_API_KEY }}
+          QWEATHER_API_HOST: ${{ secrets.QWEATHER_API_HOST }}
+        run: |
+          set -euo pipefail
+
+          fail_runtime_secret() {
+            local message="$1"
+            echo "Runtime secret validation failed: $message"
+            echo "::error::$message"
+            exit 1
+          }
+
+          require_single_line_secret() {
+            local name="$1"
+            local value="$2"
+
+            if [[ -z "$value" ]]; then
+              fail_runtime_secret "Missing secret $name"
+            fi
+            if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
+              fail_runtime_secret "Secret $name must contain exactly one line"
+            fi
+            if [[ "$value" =~ ^[[:space:]] || "$value" =~ [[:space:]]$ ]]; then
+              fail_runtime_secret "Secret $name must not contain leading or trailing whitespace"
+            fi
+            return 0
+          }
+
+          printf 'Runtime secret lengths: AMAP=%d QWEATHER_CREDENTIAL=%d QWEATHER_KEY=%d QWEATHER_HOST=%d\n' \
+            "${#AMAP_WEB_API_KEY}" \
+            "${#QWEATHER_CREDENTIAL_ID}" \
+            "${#QWEATHER_API_KEY}" \
+            "${#QWEATHER_API_HOST}"
+
+          require_single_line_secret AMAP_WEB_API_KEY "$AMAP_WEB_API_KEY"
+          require_single_line_secret QWEATHER_CREDENTIAL_ID "$QWEATHER_CREDENTIAL_ID"
+          require_single_line_secret QWEATHER_API_KEY "$QWEATHER_API_KEY"
+          require_single_line_secret QWEATHER_API_HOST "$QWEATHER_API_HOST"
+
+          if [[ ! "$AMAP_WEB_API_KEY" =~ ^[A-Za-z0-9]{32}$ ]]; then
+            fail_runtime_secret "Secret AMAP_WEB_API_KEY must be a 32-character alphanumeric key"
+          fi
+
+          touch android/local.properties
+          {
+            printf '\n'
+            printf 'amap.web.api.key=%s\n' "$AMAP_WEB_API_KEY"
+            printf 'qweather.credential_id=%s\n' "$QWEATHER_CREDENTIAL_ID"
+            printf 'qweather.api_key=%s\n' "$QWEATHER_API_KEY"
+            printf 'qweather.api_host=%s\n' "$QWEATHER_API_HOST"
+          } >> android/local.properties
+
+          grep -Eq '^amap\.web\.api\.key=.+$' android/local.properties ||
+            fail_runtime_secret 'Failed to write amap.web.api.key'
+          grep -Eq '^qweather\.credential_id=.+$' android/local.properties ||
+            fail_runtime_secret 'Failed to write qweather.credential_id'
+          grep -Eq '^qweather\.api_key=.+$' android/local.properties ||
+            fail_runtime_secret 'Failed to write qweather.api_key'
+          grep -Eq '^qweather\.api_host=.+$' android/local.properties ||
+            fail_runtime_secret 'Failed to write qweather.api_host'
       - name: Build signed arm64 release APK
         run: flutter build apk --release --split-per-abi --target-platform android-arm64
       - name: Verify APK and prepare release files
@@ -86,9 +150,14 @@ jobs:
           mkdir -p fork-release
           cp "$apk" fork-release/jotsy-arm64-v8a-release.apk
           (cd fork-release && sha256sum -- *.apk > SHA256SUMS.txt)
-      - name: Remove signing files
+      - name: Remove signing and API configuration files
         if: always()
-        run: rm -f android/key.properties android/fork-release.jks
+        shell: bash
+        run: |
+          rm -f android/key.properties android/fork-release.jks
+          if [[ -f android/local.properties ]]; then
+            sed -i -E '/^(amap\.web\.api\.key|qweather\.credential_id|qweather\.api_key|qweather\.api_host)=/d' android/local.properties
+          fi
       - name: Upload verified APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
