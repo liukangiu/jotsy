@@ -15,7 +15,8 @@ class QWeatherWeatherService {
   final QWeatherConfig config;
   static const Duration _timeout = Duration(seconds: 10);
   static const Duration _cacheTtl = Duration(minutes: 5);
-  static const double _coordinatePrecision = 1000;
+  // 新版天气接口使用小数点后最多两位的经纬度。
+  static const double _coordinatePrecision = 100;
 
   static final Map<_QWeatherCacheKey, _QWeatherCacheEntry> _cache =
       <_QWeatherCacheKey, _QWeatherCacheEntry>{};
@@ -91,11 +92,13 @@ class QWeatherWeatherService {
     required String normalizedLanguage,
     required _QWeatherCacheKey cacheKey,
   }) async {
-    final uri = Uri.https(host, '/v7/weather/now', <String, String>{
-      'location': '${cacheKey.longitudeValue},${cacheKey.latitudeValue}',
-      'lang': normalizedLanguage,
-      'key': key,
-    });
+    final latitude = cacheKey.latitudeValue.toStringAsFixed(2);
+    final longitude = cacheKey.longitudeValue.toStringAsFixed(2);
+    final uri = Uri.https(
+      host,
+      '/weather/v1/current/$latitude/$longitude',
+      <String, String>{'lang': normalizedLanguage, 'localTime': 'true'},
+    );
 
     final client = HttpClient();
     try {
@@ -104,48 +107,42 @@ class QWeatherWeatherService {
         'GET',
         () async {
           final request = await client.getUrl(uri).timeout(_timeout);
+          request.headers.set('X-QW-Api-Key', key);
           return request.close().timeout(_timeout);
         },
       );
-      final body = await response.transform(utf8.decoder).join();
+      final body = await response.transform(utf8.decoder).join().timeout(_timeout);
       final decoded = _decodeJson(body);
 
       if (response.statusCode != HttpStatus.ok) {
         _throwHttpError(decoded, response.statusCode);
       }
 
-      final code = decoded['code']?.toString();
-      if (code != '200') {
-        throw QWeatherException(
-          type: QWeatherErrorType.apiError,
-          message: '和风天气接口返回错误（code: ${code ?? 'unknown'}）',
-        );
-      }
-
-      final now = decoded['now'];
-      if (now is! Map) {
-        throw const QWeatherException(
-          type: QWeatherErrorType.parseError,
-          message: '天气数据格式异常（缺少 now 字段）',
-        );
-      }
-
-      final weatherText = now['text']?.toString().trim();
-      final temp = now['temp']?.toString().trim();
-      final weatherIconCode = now['icon']?.toString().trim();
+      final condition = decoded['condition'];
+      final temperature = decoded['temperature'];
+      final weatherText = condition is Map
+          ? condition['text']?.toString().trim()
+          : null;
+      final weatherIconCode = condition is Map
+          ? condition['code']?.toString().trim()
+          : null;
+      final temp = temperature is Map ? temperature['value'] : null;
       if (weatherText == null ||
           weatherText.isEmpty ||
-          temp == null ||
-          temp.isEmpty) {
+          temp is! num ||
+          !temp.isFinite ||
+          temperature is! Map ||
+          temperature['unit'] != '°C') {
         throw const QWeatherException(
           type: QWeatherErrorType.parseError,
           message: '天气数据缺少关键字段',
         );
       }
 
+      // 保持旧版日记使用的整数摄氏温度、天气文本和图标编码格式。
       final result = QWeatherNow(
         weatherText: weatherText,
-        temperatureCelsius: temp,
+        temperatureCelsius: temp.round().toString(),
         iconCode: (weatherIconCode == null || weatherIconCode.isEmpty)
             ? null
             : weatherIconCode,

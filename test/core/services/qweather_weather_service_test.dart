@@ -9,12 +9,23 @@ void main() {
   late HttpServer server;
   var requestCount = 0;
   final requestedLanguages = <String?>[];
+  final requestedUris = <Uri>[];
+  final requestedKeys = <String?>[];
+  late Map<String, Object?> responseBody;
+  var statusCode = HttpStatus.ok;
   const apiHost = 'qweather.test';
 
   setUp(() async {
     QWeatherWeatherService.debugClearCache();
     requestCount = 0;
     requestedLanguages.clear();
+    requestedUris.clear();
+    requestedKeys.clear();
+    statusCode = HttpStatus.ok;
+    responseBody = <String, Object?>{
+      'condition': {'text': '晴', 'code': 100},
+      'temperature': {'value': 26.2, 'unit': '°C'},
+    };
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     HttpOverrides.global = _RedirectingHttpOverrides(
       host: apiHost,
@@ -24,13 +35,11 @@ void main() {
       server.forEach((request) async {
         requestCount += 1;
         requestedLanguages.add(request.uri.queryParameters['lang']);
+        requestedUris.add(request.uri);
+        requestedKeys.add(request.headers.value('X-QW-Api-Key'));
+        request.response.statusCode = statusCode;
         request.response.headers.contentType = ContentType.json;
-        request.response.write(
-          jsonEncode(<String, Object?>{
-            'code': '200',
-            'now': <String, String>{'text': '晴', 'temp': '26', 'icon': '100'},
-          }),
-        );
+        request.response.write(jsonEncode(responseBody));
         await request.response.close();
       }),
     );
@@ -59,8 +68,33 @@ void main() {
     );
 
     expect(first.displayText, '晴 26℃');
+    expect(first.iconCode, '100');
+    expect(requestedUris.single.path, '/weather/v1/current/31.23/121.47');
+    expect(requestedUris.single.queryParameters, {
+      'lang': 'zh',
+      'localTime': 'true',
+    });
+    expect(requestedKeys, ['test-key']);
     expect(identical(first, second), isTrue);
     expect(requestCount, 1);
+  });
+
+  test('拒绝无效温度字段且不缓存失败结果', () async {
+    final service = QWeatherWeatherService(
+      config: QWeatherConfig(apiKey: 'test-key', apiHost: apiHost),
+    );
+    final validTemperature = responseBody['temperature'];
+    responseBody['temperature'] = {'value': 26.2, 'unit': '°F'};
+    await expectLater(
+      service.fetchNow(latitude: 31.2304, longitude: 121.4737),
+      throwsA(isA<QWeatherException>().having(
+        (error) => error.type, 'type', QWeatherErrorType.parseError,
+      )),
+    );
+    responseBody['temperature'] = validTemperature;
+    final result = await service.fetchNow(latitude: 31.2304, longitude: 121.4737);
+    expect(result.displayText, '晴 26℃');
+    expect(requestCount, 2);
   });
 
   test('同一天气请求并发时复用 pending Future', () async {
