@@ -123,7 +123,7 @@ const _everyField = DiaryCardStyle(
 
 void main() {
   group('DiaryCardStyle defaults', () {
-    test('match the pre-customization card exactly', () {
+    test('preserve classic geometry with a medium title', () {
       const style = DiaryCardStyle.defaults;
       expect(style.surface.cornerRadius, 24);
       expect(style.surface.background.source, DiaryCardColorSource.theme);
@@ -136,7 +136,7 @@ void main() {
       expect(style.surface.shadow, DiaryCardShadowStyle.themed);
       expect(style.surface.material, DiaryCardMaterial.solid);
       expect(style.typography.titleScale, 1);
-      expect(style.typography.titleWeight, DiaryCardTitleWeight.bold);
+      expect(style.typography.titleWeight, DiaryCardTitleWeight.medium);
       expect(style.typography.previewScale, 1);
       expect(style.typography.lineHeight, DiaryCardLineHeight.standard);
       expect(style.typography.metaScale, 1);

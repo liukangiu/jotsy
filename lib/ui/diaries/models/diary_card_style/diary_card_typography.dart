@@ -4,12 +4,12 @@ part of 'diary_card_style.dart';
 ///
 /// 缩放乘在各模式的基础字号上（列表标题 18.5、瀑布流标题 16.5，摘要取主题
 /// bodyMedium/bodySmall），再叠加系统字号设置；为 1 时渲染层不改写字号，
-/// 与改版前完全一致。
+/// 保留原有字号；默认标题改为中等字重，明确选择的粗体仍然可用。
 @immutable
 class DiaryCardTypography {
   const DiaryCardTypography({
     this.titleScale = 1,
-    this.titleWeight = DiaryCardTitleWeight.bold,
+    this.titleWeight = DiaryCardTitleWeight.medium,
     this.previewScale = 1,
     this.lineHeight = DiaryCardLineHeight.standard,
     this.metaScale = 1,

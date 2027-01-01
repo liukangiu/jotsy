@@ -123,6 +123,8 @@ extension _HomePageChrome on _HomePageState {
     final button = HomeCreateMorphAnchor(
       enabled: _effectiveTab == HomeTab.diaries,
       borderRadius: barStyle.cornerRadius,
+      backgroundColor: barStyle.fabBackground,
+      foregroundColor: barStyle.fabForeground,
       face: (foreground) => HomeCreateMorphAnchor.plusFace(
         foreground,
         size: HomeInlineCreateButton.iconSize,
@@ -209,6 +211,8 @@ extension _HomePageChrome on _HomePageState {
             unawaited(_openCreateFromGlobalFab());
           },
           shape: const CircleBorder(),
+          backgroundColor: glassFab ? null : barStyle.fabBackground,
+          foregroundColor: glassFab ? null : barStyle.fabForeground,
           tooltip: canOpenTodoViews ? null : label,
           child: const FaIcon(
             FontAwesomeIcons.plus,
@@ -283,9 +287,16 @@ extension _HomePageChrome on _HomePageState {
               child: HomeCreateMorphAnchor(
                 enabled: shouldShow && _effectiveTab == HomeTab.diaries,
                 borderRadius: HomeCreateMorphAnchor.fabRadius,
+                backgroundColor: barStyle.fabBackground,
+                foregroundColor: barStyle.fabForeground,
                 face: HomeCreateMorphAnchor.plusFace,
                 child: glassFab
-                    ? _buildGlassFabReveal(context, shouldShow, button)
+                    ? _buildGlassFabReveal(
+                        context,
+                        shouldShow,
+                        button,
+                        barStyle,
+                      )
                     : AnimatedOpacity(
                         duration: ExpressiveMotion.duration(
                           context,
@@ -319,6 +330,7 @@ extension _HomePageChrome on _HomePageState {
     BuildContext context,
     bool shouldShow,
     Widget button,
+    HomeBarResolvedStyle barStyle,
   ) {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: shouldShow ? 1 : 0),
@@ -340,6 +352,8 @@ extension _HomePageChrome on _HomePageState {
                   Radius.circular(HomeCreateMorphAnchor.fabRadius),
                 ),
                 grouped: true,
+                backgroundColor: barStyle.fabBackground,
+                foregroundColor: barStyle.fabForeground,
                 child: child!,
               ),
             ),

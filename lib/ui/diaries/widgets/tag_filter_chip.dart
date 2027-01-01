@@ -14,7 +14,7 @@ import '../../widgets/expressive_state_blend.dart';
 /// - 特殊入口（通过 `leading` 自定义左侧图标）。
 ///
 /// 选中切换的动效（外框尺寸不随选中变化：邻居不被挤动，展开多行时不换行）：
-/// - 字重 w600 → w700 不是一帧跳变：两种字重的文字叠放、交叉淡入，宽度
+/// - 字重 w400 → w500 不是一帧跳变：两种字重的文字叠放、交叉淡入，宽度
 ///   始终按粗体占位；
 /// - 文字颜色与底色、描边、圆角同步补间（`ExpressiveStateBlend` /
 ///   AnimatedContainer，同为 fast + effects）；
@@ -59,6 +59,7 @@ class TagFilterChip extends StatefulWidget {
   /// 紧凑尺寸（首页标签栏，[dense]）：字号、`#` 色点的宽与它后面的间距、
   /// 内边距。`TagFilterLayoutCache` 按同一组数测量。
   static const double denseFontSize = 11.5;
+  static const FontWeight selectedLabelWeight = FontWeight.w500;
   static const double densePrefixWidth = 12;
   static const double densePrefixGap = 4;
   static const EdgeInsets densePadding = EdgeInsets.symmetric(
@@ -282,7 +283,7 @@ class _TagFilterChipState extends State<TagFilterChip>
             '#',
             style: TextStyle(
               color: colorDot,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               fontSize: dense ? TagFilterChip.denseFontSize : 12.5,
             ),
           ),
@@ -320,10 +321,13 @@ class _ChipLabelBlend extends StatelessWidget {
     final defaults = DefaultTextStyle.of(context);
     final regular = style.copyWith(
       color: foreground,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w400,
     );
     final bold = defaults.style.merge(
-      style.copyWith(color: foreground, fontWeight: FontWeight.w700),
+      style.copyWith(
+        color: foreground,
+        fontWeight: TagFilterChip.selectedLabelWeight,
+      ),
     );
     final leading = this.leading;
     final prefix = this.prefix;

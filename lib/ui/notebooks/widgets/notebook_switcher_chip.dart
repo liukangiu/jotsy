@@ -13,7 +13,7 @@ import 'notebook_cover_parts.dart';
 /// 名称，点按展开日记本卡组。
 ///
 /// 高度由标签栏给定（与标签胶囊同高）；宽度取内容固有宽度，展开成多行时
-/// 标签栏按 [measureWidth] 预留同样的宽度。全部日记用 `secondaryContainer`，
+/// 标签栏按 [measureWidth] 预留同样的宽度。全部日记用中性表面色，
 /// 未收录用 `tertiaryContainer`，日记本用它强调色换算出的容器色，与全部日记
 /// 之间经 [ExpressiveStateBlend] 补间。
 class NotebookSwitcherChip extends StatelessWidget {
@@ -67,7 +67,7 @@ class NotebookSwitcherChip extends StatelessWidget {
         fontSize: TagFilterChip.denseFontSize,
         fontWeight: MediaQuery.boldTextOf(context)
             ? FontWeight.w700
-            : FontWeight.w600,
+            : FontWeight.w500,
       );
 
   /// 胶囊在当前字号下的固有宽度（标签栏展开排版用）。
@@ -128,7 +128,7 @@ class NotebookSwitcherChip extends StatelessWidget {
         : (barStyle != null && barStyle.topBarFades
               ? barStyle.topBarControlFill
               : glassField.fill);
-    final restingBackground = glassFill ?? scheme.secondaryContainer;
+    final restingBackground = glassFill ?? scheme.surfaceContainerHigh;
     final restingSide = glassField?.border;
     return Semantics(
       button: true,
@@ -149,7 +149,7 @@ class NotebookSwitcherChip extends StatelessWidget {
             t,
           )!;
           final foreground = Color.lerp(
-            scheme.onSecondaryContainer,
+            scheme.onSurfaceVariant,
             targetForeground,
             t,
           )!;

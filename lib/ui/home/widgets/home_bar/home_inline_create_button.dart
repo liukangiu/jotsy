@@ -11,7 +11,7 @@ import '../../../widgets/glass/outer_shadow_painter.dart';
 import '../../models/home_bar_style/home_bar_resolved_style.dart';
 
 /// 与悬浮底栏并排的新建按钮：边长为栏高的方块，圆角与胶囊相同（完整胶囊
-/// 时就是直径为栏高的圆，与胶囊两端的半圆同一弧度），主色容器底色 + 加号
+/// 时就是直径为栏高的圆，与胶囊两端的半圆同一弧度），跟随导航栏色调的底色 + 加号
 /// 图标，投影与胶囊同源。
 ///
 /// “小控件”为玻璃时与全局 FAB 同一外壳（[AppGlassFab]：主色玻璃、玻璃
@@ -50,7 +50,6 @@ class HomeInlineCreateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final side = style.barHeight;
     final radius = BorderRadius.circular(style.cornerRadius);
     final longPress = onLongPress;
@@ -68,6 +67,8 @@ class HomeInlineCreateButton extends StatelessWidget {
             progress: progress.clamp(0.0, 1.0),
             child: AppGlassFab(
               borderRadius: radius,
+              backgroundColor: style.fabBackground,
+              foregroundColor: style.fabForeground,
               child: SizedBox.square(
                 dimension: side,
                 child: InkWell(
@@ -77,7 +78,11 @@ class HomeInlineCreateButton extends StatelessWidget {
                     child: FaIcon(
                       FontAwesomeIcons.plus,
                       size: iconSize,
-                      color: AppGlassFab.foregroundOf(context),
+                      color: AppGlassFab.foregroundOf(
+                        context,
+                        backgroundColor: style.fabBackground,
+                        foregroundColor: style.fabForeground,
+                      ),
                     ),
                   ),
                 ),
@@ -94,7 +99,7 @@ class HomeInlineCreateButton extends StatelessWidget {
               child: SizedBox.square(
                 dimension: side,
                 child: Material(
-                  color: scheme.primaryContainer,
+                  color: style.fabBackground,
                   shape: RoundedRectangleBorder(borderRadius: radius),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -104,7 +109,7 @@ class HomeInlineCreateButton extends StatelessWidget {
                       child: FaIcon(
                         FontAwesomeIcons.plus,
                         size: iconSize,
-                        color: scheme.onPrimaryContainer,
+                        color: style.fabForeground,
                       ),
                     ),
                   ),

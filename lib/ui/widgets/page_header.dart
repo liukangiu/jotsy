@@ -61,7 +61,7 @@ class PageHeader extends StatelessWidget {
   static TextStyle? titleStyleOf(BuildContext context) =>
       Theme.of(context).textTheme.headlineSmall?.copyWith(
         fontSize: 25,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w500,
         letterSpacing: -0.5,
       );
 

@@ -43,7 +43,7 @@ class TagChipPalette {
     final Color? base = barStyle != null && barStyle.topBarFades
         ? barStyle.topBarControlFill
         : glass?.fill;
-    final classicTint = tagColor.withValues(alpha: isLight ? 0.08 : 0.16);
+    final classicTint = tagColor.withValues(alpha: isLight ? 0.045 : 0.10);
     final Color unselectedBg;
     if (base == null) {
       unselectedBg = classicTint;
@@ -53,11 +53,11 @@ class TagChipPalette {
     } else {
       unselectedBg = base;
     }
-    final tagTint = tagColor.withValues(alpha: isLight ? 0.22 : 0.36);
+    final tagTint = tagColor.withValues(alpha: isLight ? 0.14 : 0.24);
     return TagChipPalette(
       tagColor: tagColor,
       unselectedBg: unselectedBg,
-      unselectedBorder: tagColor.withValues(alpha: isLight ? 0.22 : 0.32),
+      unselectedBorder: tagColor.withValues(alpha: isLight ? 0.12 : 0.22),
       unselectedText: colorScheme.onSurface,
       selectedBg: base == null ? tagTint : Color.alphaBlend(tagTint, base),
       selectedBorder: tagColor,

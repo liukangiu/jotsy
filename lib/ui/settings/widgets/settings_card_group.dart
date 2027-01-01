@@ -51,8 +51,8 @@ class SettingsCardGroup extends StatelessWidget {
                     context,
                     textTheme.titleMedium?.copyWith(
                       fontSize: 16,
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
                       letterSpacing: 0.1,
                     ),
                   ),
@@ -60,9 +60,10 @@ class SettingsCardGroup extends StatelessWidget {
               ),
             ),
           ],
-          // 经典 / 玻璃两种材质都经 AppCardSurface：经典分支与原来的
-          // Container + Material 写法逐像素一致。
+          // 仅设置分组采用平面卡片；玻璃材质仍由 AppCardSurface 解析。
           AppCardSurface(
+            border: BorderSide.none,
+            shadow: AppCardSurface.isGlass(context),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -116,7 +117,7 @@ class SettingsCardGroupDivider extends StatelessWidget {
         height: 1,
         thickness: 0.6,
         color: colorScheme.outlineVariant.withValues(
-          alpha: isLight ? 0.35 : 0.18,
+          alpha: isLight ? 0.18 : 0.12,
         ),
       ),
     );

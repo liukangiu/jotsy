@@ -85,7 +85,7 @@ abstract final class ExpressiveSurfaces {
         ),
         titleTextStyle: text.titleLarge?.copyWith(
           fontSize: 20,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w500,
           color: colors.onSurface,
         ),
       ),
@@ -102,7 +102,7 @@ abstract final class ExpressiveSurfaces {
         shape: dialogShape,
         elevation: 0,
         titleTextStyle: text.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w500,
         ),
         contentTextStyle: text.bodyMedium,
         actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -112,7 +112,7 @@ abstract final class ExpressiveSurfaces {
         iconColor: colors.onSurfaceVariant,
         textColor: colors.onSurface,
         titleTextStyle: text.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w400,
           fontSize: 16.5,
           color: colors.onSurface,
         ),
@@ -173,8 +173,8 @@ abstract final class ExpressiveSurfaces {
           (states) => text.labelMedium?.copyWith(
             color: colors.onSurface,
             fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
+                ? FontWeight.w500
+                : FontWeight.w400,
           ),
         ),
       ),

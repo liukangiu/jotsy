@@ -248,17 +248,26 @@ void main() {
   });
 
   group('colors', () {
-    test('the foreground uses the theme colors', () {
+    test('neutral and theme modes keep distinct foreground and FAB colors', () {
       final resolved = _resolve(glass, _light);
-      expect(resolved.selectedForeground, _light.primary);
+      expect(resolved.selectedForeground, _light.onSurface);
       expect(resolved.unselectedForeground, _light.onSurfaceVariant);
+      expect(resolved.fabBackground, _light.surfaceContainerLowest);
+      expect(resolved.fabForeground, _light.primary);
+      final dark = _resolve(glass, _dark, highContrast: true);
+      expect(dark.fabBackground, _dark.surfaceContainerHigh);
+      expect(dark.selectedForeground, _dark.onSurface);
+      final themed = _resolve(HomeBarPreset.tinted.style, _light);
+      expect(themed.selectedForeground, _light.primary);
+      expect(themed.fabBackground, _light.primaryContainer);
+      expect(themed.fabForeground, _light.onPrimaryContainer);
     });
 
     test('the indicator and outline are tuned per brightness', () {
       final light = _resolve(glass, _light);
       final dark = _resolve(glass, _dark);
-      expect(light.indicatorColor, _light.primary.withValues(alpha: 0.12));
-      expect(dark.indicatorColor, _dark.primary.withValues(alpha: 0.20));
+      expect(light.indicatorColor, _light.onSurface.withValues(alpha: 0.12));
+      expect(dark.indicatorColor, _dark.onSurface.withValues(alpha: 0.20));
       // 描边是边缘的反光：亮色用最亮的表面色，暗色用 onSurface，都是
       // 半透明的高光而不是灰色轮廓。
       expect(_opaque(light.borderColor), _light.surfaceContainerLowest);

@@ -102,22 +102,22 @@ class MaterialTheme {
     // 用集中式组件主题补齐形状、强调字重与表面，第三方 Material 控件也会继承。
     final emphasizedTextTheme = resolvedTextTheme.copyWith(
       headlineLarge: resolvedTextTheme.headlineLarge?.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w500,
       ),
       headlineMedium: resolvedTextTheme.headlineMedium?.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w500,
       ),
       headlineSmall: resolvedTextTheme.headlineSmall?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
       ),
       titleLarge: resolvedTextTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w500,
       ),
       titleMedium: resolvedTextTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
       ),
       labelLarge: resolvedTextTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w500,
       ),
     );
     return ExpressiveSurfaces.apply(

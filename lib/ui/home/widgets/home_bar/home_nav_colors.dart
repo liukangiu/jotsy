@@ -15,7 +15,7 @@ class HomeNavColors {
 
   /// 导航项文字的字重：选中与未选中同一字重，只换颜色——字重一变字宽就
   /// 变，切换时文字会左右抖一下。
-  static const FontWeight labelWeight = FontWeight.w600;
+  static const FontWeight labelWeight = FontWeight.w500;
 
   /// 解析导航项颜色（底栏与侧边导航栏共用同一口径）：图标、文字与指示器
   /// 的颜色取 [style]；文字样式由主题的 labelMedium 派生（带着应用字体），

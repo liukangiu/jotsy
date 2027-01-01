@@ -43,7 +43,7 @@ class TagFilterLayoutCache {
     final style = TagFilterChip.labelStyleOf(
       context,
       dense: true,
-    ).copyWith(fontWeight: FontWeight.w700);
+    ).copyWith(fontWeight: TagFilterChip.selectedLabelWeight);
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     if (identical(_source, tags) &&

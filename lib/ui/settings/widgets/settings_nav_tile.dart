@@ -40,6 +40,11 @@ class SettingsNavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final (iconBackground, iconForeground) = _iconColors(
+      colors,
+      icon,
+      highContrast: MediaQuery.highContrastOf(context),
+    );
     final subtitle = this.subtitle;
     final value = this.value;
     Widget buildTile(double? maxValueWidth) => ListTile(
@@ -49,10 +54,10 @@ class SettingsNavTile extends StatelessWidget {
         height: 36,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colors.primaryContainer.withValues(alpha: 0.7),
+          color: iconBackground,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: FaIcon(icon, size: 16, color: colors.onPrimaryContainer),
+        child: FaIcon(icon, size: 16, color: iconForeground),
       ),
       title: Text(title),
       subtitle: subtitle == null
@@ -103,5 +108,51 @@ class SettingsNavTile extends StatelessWidget {
         return buildTile(maxWidth);
       },
     );
+  }
+
+  /// 为常用入口分配语义色；灰阶主题与未知图标沿用原主题色。
+  /// 仅调整小图标色块，明暗模式均选择对比度较高的主题前景。
+  static (Color, Color) _iconColors(
+    ColorScheme scheme,
+    FaIconData icon, {
+    required bool highContrast,
+  }) {
+    final hue = switch (icon) {
+      FontAwesomeIcons.palette => 258.0,
+      FontAwesomeIcons.language => 210.0,
+      FontAwesomeIcons.moon => 232.0,
+      FontAwesomeIcons.toggleOn => 155.0,
+      FontAwesomeIcons.tableCellsLarge => 195.0,
+      FontAwesomeIcons.penNib => 215.0,
+      FontAwesomeIcons.layerGroup => 35.0,
+      FontAwesomeIcons.filePen => 210.0,
+      FontAwesomeIcons.tags => 173.0,
+      FontAwesomeIcons.faceSmile => 35.0,
+      FontAwesomeIcons.book => 258.0,
+      FontAwesomeIcons.squareCheck => 145.0,
+      FontAwesomeIcons.trashCan => 215.0,
+      FontAwesomeIcons.database => 210.0,
+      FontAwesomeIcons.chartPie => 35.0,
+      FontAwesomeIcons.wifi => 195.0,
+      FontAwesomeIcons.lock => 155.0,
+      FontAwesomeIcons.wandMagicSparkles => 278.0,
+      FontAwesomeIcons.plug => 173.0,
+      FontAwesomeIcons.circleInfo => 215.0,
+      _ => null,
+    };
+    if (highContrast ||
+        hue == null ||
+        HSLColor.fromColor(scheme.primary).saturation < 0.05) {
+      return (scheme.primaryContainer, scheme.onPrimaryContainer);
+    }
+    final dark = scheme.brightness == Brightness.dark;
+    final background = HSLColor.fromAHSL(
+      1,
+      hue,
+      0.48,
+      dark ? 0.30 : 0.35,
+    ).toColor();
+    final foreground = dark ? scheme.onSurface : scheme.surfaceContainerLowest;
+    return (background, foreground);
   }
 }

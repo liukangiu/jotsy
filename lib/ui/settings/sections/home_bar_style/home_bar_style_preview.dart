@@ -266,6 +266,7 @@ class _HomeBarStylePreviewState extends ConsumerState<HomeBarStylePreview>
                 builder: (BuildContext context) => _buildPage(
                   context,
                   barExtent: barExtent,
+                  resolved: resolved,
                   inline: inline,
                   bottomBar: bottomBar,
                 ),
@@ -283,6 +284,7 @@ class _HomeBarStylePreviewState extends ConsumerState<HomeBarStylePreview>
   Widget _buildPage(
     BuildContext context, {
     required double barExtent,
+    required HomeBarResolvedStyle resolved,
     required bool inline,
     required Widget bottomBar,
   }) {
@@ -317,6 +319,8 @@ class _HomeBarStylePreviewState extends ConsumerState<HomeBarStylePreview>
                 heroTag: null,
                 onPressed: () {},
                 shape: const CircleBorder(),
+                backgroundColor: resolved.fabBackground,
+                foregroundColor: resolved.fabForeground,
                 tooltip: l10n.commonNew,
                 child: const FaIcon(
                   FontAwesomeIcons.plus,
@@ -357,7 +361,7 @@ class _PreviewTopBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 25,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w500,
                 letterSpacing: -0.5,
               ),
             ),

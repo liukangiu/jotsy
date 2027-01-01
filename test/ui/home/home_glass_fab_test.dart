@@ -115,8 +115,10 @@ void main() {
     final fab = tester.widget<FloatingActionButton>(
       find.byType(FloatingActionButton),
     );
-    // 经典时按钮不覆盖主题底色。
-    expect(fab.backgroundColor, isNull);
+    // 默认中性色导航的 FAB 仍为实色，保留主色加号。
+    final scheme = Theme.of(tester.element(find.byType(HomePage))).colorScheme;
+    expect(fab.backgroundColor, scheme.surfaceContainerLowest);
+    expect(fab.foregroundColor, scheme.primary);
     expect(fab.shape, isA<CircleBorder>());
     expect(fab.isExtended, isFalse);
     expect(fab.tooltip, isNotEmpty);
@@ -127,7 +129,7 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('glass controls float a blurred primary glass FAB', (
+  testWidgets('glass controls float a blurred neutral glass FAB', (
     tester,
   ) async {
     await _mount(tester, appSurfaceRaw: _glassControls());
@@ -138,7 +140,7 @@ void main() {
     expect(surface.fill.a, lessThan(1));
     expect(
       surface.fill.withValues(alpha: 1),
-      scheme.primaryContainer.withValues(alpha: 1),
+      scheme.surfaceContainerLowest.withValues(alpha: 1),
     );
     expect(surface.shadowColor, isNotNull);
     final blur = tester.widget<BackdropFilter>(

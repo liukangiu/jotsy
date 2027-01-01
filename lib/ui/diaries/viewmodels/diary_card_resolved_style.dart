@@ -81,7 +81,7 @@ class DiaryCardResolvedStyle {
     if (compact) {
       eyebrowStyle = textTheme.labelSmall?.copyWith(
         fontSize: 12 * metaScale,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w400,
         letterSpacing: 0.1,
       );
       titleStyle = textTheme.titleMedium?.copyWith(
@@ -104,7 +104,7 @@ class DiaryCardResolvedStyle {
     } else {
       eyebrowStyle = textTheme.labelMedium?.copyWith(
         fontSize: 13 * metaScale,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w400,
         letterSpacing: 0.15,
       );
       titleStyle = textTheme.titleLarge?.copyWith(

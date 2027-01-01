@@ -30,6 +30,8 @@ class AppGlassFab extends StatelessWidget {
     this.borderRadius,
     this.blur = AppGlassBlur.always,
     this.grouped = false,
+    this.backgroundColor,
+    this.foregroundColor,
     required this.child,
   });
 
@@ -46,26 +48,39 @@ class AppGlassFab extends StatelessWidget {
   final bool grouped;
   final Widget child;
 
-  /// 主色玻璃的底色：primaryContainer 取玻璃底色的透明度；高对比度时不透明。
-  static Color fillOf(AppGlassResolved glass, ColorScheme scheme) =>
-      glass.translucent
-      ? scheme.primaryContainer.withValues(alpha: glass.tint.a)
-      : scheme.primaryContainer;
+  /// 首页中性色导航可传入自己的语义色，其他 FAB 仍沿用主色容器。
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+
+  /// FAB 的底色：默认主色容器乘玻璃底色的透明度；高对比度时不透明。
+  static Color fillOf(
+    AppGlassResolved glass,
+    ColorScheme scheme, {
+    Color? backgroundColor,
+  }) {
+    final base = backgroundColor ?? scheme.primaryContainer;
+    return glass.translucent ? base.withValues(alpha: glass.tint.a) : base;
+  }
 
   /// 玻璃 FAB 的前景色：主题的 FAB 前景（缺省 onPrimaryContainer）在“[fillOf]
   /// 叠在页面估计色上”的实际底色上对比度 ≥ 4.5 时原样，否则换成
   /// onSurface / surface 中更可读的一个（与 `AppGlassResolved.foregroundFor`
   /// 同口径）。高对比度时底色不透明，主色容器与它成对，总是原样。
-  static Color foregroundOf(BuildContext context) {
+  static Color foregroundOf(
+    BuildContext context, {
+    Color? backgroundColor,
+    Color? foregroundColor,
+  }) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final glass = AppGlass.of(context);
     final preferred =
+        foregroundColor ??
         theme.floatingActionButtonTheme.foregroundColor ??
         scheme.onPrimaryContainer;
     return glass.readableOn(
       preferred,
-      fill: fillOf(glass, scheme),
+      fill: fillOf(glass, scheme, backgroundColor: backgroundColor),
       backdrop: AppPageBackdrop.of(context).estimatedColor,
     );
   }
@@ -91,7 +106,7 @@ class AppGlassFab extends StatelessWidget {
     };
     return GlassSurface(
       borderRadius: radius,
-      fill: fillOf(glass, theme.colorScheme),
+      fill: fillOf(glass, theme.colorScheme, backgroundColor: backgroundColor),
       blurSigma: glass.blurSigma,
       blur: wantsBlur && glass.canBlur,
       border: glass.border,
@@ -102,7 +117,11 @@ class AppGlassFab extends StatelessWidget {
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           floatingActionButtonTheme: fabTheme.copyWith(
             backgroundColor: Colors.transparent,
-            foregroundColor: foregroundOf(context),
+            foregroundColor: foregroundOf(
+              context,
+              backgroundColor: backgroundColor,
+              foregroundColor: foregroundColor,
+            ),
             elevation: 0,
             focusElevation: 0,
             hoverElevation: 0,

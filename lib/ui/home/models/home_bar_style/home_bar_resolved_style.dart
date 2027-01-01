@@ -45,6 +45,8 @@ class HomeBarResolvedStyle {
     required this.indicatorColor,
     required this.selectedForeground,
     required this.unselectedForeground,
+    required this.fabBackground,
+    required this.fabForeground,
   });
 
   factory HomeBarResolvedStyle.resolve(
@@ -53,6 +55,8 @@ class HomeBarResolvedStyle {
     bool highContrast = false,
   }) {
     final dark = scheme.brightness == Brightness.dark;
+    final themed = style.tint == HomeBarTint.theme;
+    final active = themed ? scheme.primary : scheme.onSurface;
     // 渲染层二次夹紧：直接构造（而非解码）的样式也可能越界。
     final range = HomeBarStyleLimits.tintOpacity;
     final tintOpacity = range.clamp(style.tintOpacity);
@@ -100,9 +104,13 @@ class HomeBarResolvedStyle {
           : scheme.surfaceContainerLowest.withValues(alpha: 0.80),
       shadowColor: scheme.shadow.withValues(alpha: dark ? 0.32 : 0.12),
       // 指示器铺满一整格，面积大，颜色要比小块时更淡才不显得闷。
-      indicatorColor: scheme.primary.withValues(alpha: dark ? 0.20 : 0.12),
-      selectedForeground: scheme.primary,
+      indicatorColor: active.withValues(alpha: dark ? 0.20 : 0.12),
+      selectedForeground: active,
       unselectedForeground: scheme.onSurfaceVariant,
+      fabBackground: themed
+          ? scheme.primaryContainer
+          : _tintBase(HomeBarTint.neutral, scheme, dark),
+      fabForeground: themed ? scheme.onPrimaryContainer : scheme.primary,
     );
   }
 
@@ -209,6 +217,10 @@ class HomeBarResolvedStyle {
   final Color selectedForeground;
   final Color unselectedForeground;
 
+  /// 新建按钮随导航栏色调：中性底色保留主题色加号。
+  final Color fabBackground;
+  final Color fabForeground;
+
   /// 各底色方案在当前明暗下的不透明底色。
   static Color _tintBase(HomeBarTint tint, ColorScheme scheme, bool dark) {
     final neutral = dark
@@ -247,7 +259,9 @@ class HomeBarResolvedStyle {
         other.shadowColor == shadowColor &&
         other.indicatorColor == indicatorColor &&
         other.selectedForeground == selectedForeground &&
-        other.unselectedForeground == unselectedForeground;
+        other.unselectedForeground == unselectedForeground &&
+        other.fabBackground == fabBackground &&
+        other.fabForeground == fabForeground;
   }
 
   @override
@@ -273,5 +287,7 @@ class HomeBarResolvedStyle {
     indicatorColor,
     selectedForeground,
     unselectedForeground,
+    fabBackground,
+    fabForeground,
   ]);
 }

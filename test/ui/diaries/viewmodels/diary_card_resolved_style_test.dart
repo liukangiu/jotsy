@@ -28,7 +28,7 @@ DiaryCardResolvedStyle _resolve(
 }
 
 void main() {
-  group('default style reproduces the pre-customization card', () {
+  group('default style uses lighter typography and existing geometry', () {
     for (final brightness in Brightness.values) {
       test('list text styles and geometry in $brightness', () {
         final theme = expressiveTestTheme(brightness);
@@ -43,7 +43,7 @@ void main() {
           resolved.eyebrowStyle,
           text.labelMedium?.copyWith(
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w400,
             letterSpacing: 0.15,
           ),
         );
@@ -51,7 +51,7 @@ void main() {
           resolved.titleStyle,
           text.titleLarge?.copyWith(
             fontSize: 18.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.2,
             height: 1.25,
           ),
@@ -78,7 +78,7 @@ void main() {
           resolved.eyebrowStyle,
           text.labelSmall?.copyWith(
             fontSize: 12,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w400,
             letterSpacing: 0.1,
           ),
         );
@@ -86,7 +86,7 @@ void main() {
           resolved.titleStyle,
           text.titleMedium?.copyWith(
             fontSize: 16.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.15,
             height: 1.3,
           ),
@@ -110,6 +110,21 @@ void main() {
         expect(largeText.elementGap, closeTo(6.5, 0.01));
         expect(largeText.footerGap, closeTo(10.4, 0.01));
         expect(largeText.footerRunSpacing, closeTo(5, 0.01));
+      });
+
+      test('explicit bold title remains available in $brightness', () {
+        final resolved = DiaryCardResolvedStyle.resolve(
+          style: DiaryCardStyle.defaults.copyWith(
+            typography: const DiaryCardTypography(
+              titleWeight: DiaryCardTitleWeight.bold,
+            ),
+          ),
+          mode: DiaryCardMode.list,
+          theme: expressiveTestTheme(brightness),
+          screenWidth: 360,
+        );
+        expect(resolved.titleStyle?.fontWeight, FontWeight.w700);
+        expect(resolved.eyebrowStyle?.fontWeight, FontWeight.w400);
       });
 
       test('surface and text colors in $brightness', () {
