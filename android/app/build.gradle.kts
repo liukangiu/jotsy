@@ -58,7 +58,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.jotsy.diary"
+        applicationId = "com.haowanji.diary"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
