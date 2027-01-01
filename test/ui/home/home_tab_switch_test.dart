@@ -631,7 +631,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TodosPage), findsOneWidget);
       // 待办页上 FAB 新建待办。
-      expect(find.text(l10n.todoNew), findsOneWidget);
+      expect(find.byTooltip(l10n.todoNew), findsOneWidget);
       await _unmount(tester);
 
       await _pumpHome(tester);

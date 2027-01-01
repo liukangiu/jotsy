@@ -33,15 +33,10 @@ class HomeCreateMorphAnchor extends StatelessWidget {
 
   final Widget child;
 
-  /// 主题里 FAB 的圆角（与 [AppGlassFab] 同一取法）。
-  static double fabRadius(BuildContext context) {
-    final shape = Theme.of(context).floatingActionButtonTheme.shape;
-    return shape is RoundedRectangleBorder
-        ? shape.borderRadius.resolve(Directionality.of(context)).topLeft.x
-        : 16;
-  }
+  /// 标准 56dp 圆形 FAB 的半径，与玻璃外壳及收放动画一致。
+  static const double fabRadius = 28;
 
-  /// 只看加号的按钮（底栏旁的方块、侧栏按钮）的样子。
+  /// 只有加号的新建按钮的样子。
   static Widget plusFace(Color foreground, {double size = 20}) => Center(
     child: FaIcon(FontAwesomeIcons.plus, size: size, color: foreground),
   );

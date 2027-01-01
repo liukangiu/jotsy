@@ -199,24 +199,26 @@ extension _HomePageChrome on _HomePageState {
     // “控件”为玻璃时换成主色玻璃 FAB（见 [_buildGlassFabReveal]）。
     final glassFab = AppGlass.of(context).isGlass(AppGlassComponent.controls);
     final canOpenTodoViews = _effectiveTab == HomeTab.todos;
-    // 只有按钮文字随日记页的范围变化：在普通日记本里为“写进「旅行」”，
+    // 按钮提示随日记页的范围变化：在普通日记本里为“写进「旅行」”，
     // 新建的日记预先收进这本。在待办 Tab 上长按按钮弹出切换视图面板。
     final button = Consumer(
       builder: (context, ref, _) {
-        final fab = FloatingActionButton.extended(
+        final label = _createLabel(context, ref, fab: true);
+        final fab = FloatingActionButton(
           onPressed: () {
             unawaited(_openCreateFromGlobalFab());
           },
-          icon: const FaIcon(FontAwesomeIcons.plus, size: 20),
-          label: Text(
-            _createLabel(context, ref, fab: true),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          shape: const CircleBorder(),
+          tooltip: canOpenTodoViews ? null : label,
+          child: const FaIcon(
+            FontAwesomeIcons.plus,
+            size: HomeInlineCreateButton.iconSize,
           ),
         );
         if (!canOpenTodoViews) return fab;
         return MergeSemantics(
           child: Semantics(
+            label: label,
             onLongPressHint: context.l10n.todoViewSheetTitle,
             child: GestureDetector(
               onLongPress: () {
@@ -226,7 +228,12 @@ extension _HomePageChrome on _HomePageState {
                 }
                 unawaited(_openTodoViewsFromGlobalFab());
               },
-              child: fab,
+              child: Tooltip(
+                message: label,
+                excludeFromSemantics: true,
+                triggerMode: TooltipTriggerMode.manual,
+                child: fab,
+              ),
             ),
           ),
         );
@@ -273,16 +280,10 @@ extension _HomePageChrome on _HomePageState {
               offset: shouldShow ? Offset.zero : const Offset(0, 1.6),
               // 新建日记的编辑页从这里展开、没写东西时收回这里（只在日记
               // Tab 且按钮露着时；待办 Tab 上它新建的是待办）。
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final label = _createLabel(context, ref, fab: true);
-                  return HomeCreateMorphAnchor(
-                    enabled: shouldShow && _effectiveTab == HomeTab.diaries,
-                    borderRadius: HomeCreateMorphAnchor.fabRadius(context),
-                    face: (foreground) => _createFabFace(label, foreground),
-                    child: child!,
-                  );
-                },
+              child: HomeCreateMorphAnchor(
+                enabled: shouldShow && _effectiveTab == HomeTab.diaries,
+                borderRadius: HomeCreateMorphAnchor.fabRadius,
+                face: HomeCreateMorphAnchor.plusFace,
                 child: glassFab
                     ? _buildGlassFabReveal(context, shouldShow, button)
                     : AnimatedOpacity(
@@ -302,25 +303,6 @@ extension _HomePageChrome on _HomePageState {
           ),
         );
       },
-    );
-  }
-
-  /// 全局 FAB 的样子（不含底色），供整页收放在容器里原样重画：与 FAB 同一
-  /// 组件、同样的文字，只换成透明底、不带投影，不接点按（见
-  /// [HomeCreateMorphAnchor]）。
-  Widget _createFabFace(String label, Color foreground) {
-    return FloatingActionButton.extended(
-      heroTag: null,
-      onPressed: () {},
-      backgroundColor: Colors.transparent,
-      foregroundColor: foreground,
-      elevation: 0,
-      focusElevation: 0,
-      hoverElevation: 0,
-      highlightElevation: 0,
-      disabledElevation: 0,
-      icon: const FaIcon(FontAwesomeIcons.plus, size: 20),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 
@@ -353,7 +335,13 @@ extension _HomePageChrome on _HomePageState {
             GlassReveal(
               progress: opacity,
               // 浮在日记列表上：总是模糊下面的卡片。
-              child: AppGlassFab(grouped: true, child: child!),
+              child: AppGlassFab(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(HomeCreateMorphAnchor.fabRadius),
+                ),
+                grouped: true,
+                child: child!,
+              ),
             ),
         child: button,
       ),

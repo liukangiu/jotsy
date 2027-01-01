@@ -117,6 +117,13 @@ void main() {
     );
     // 经典时按钮不覆盖主题底色。
     expect(fab.backgroundColor, isNull);
+    expect(fab.shape, isA<CircleBorder>());
+    expect(fab.isExtended, isFalse);
+    expect(fab.tooltip, isNotEmpty);
+    expect(
+      tester.getSize(find.byType(FloatingActionButton)),
+      const Size(56, 56),
+    );
     await _unmount(tester);
   });
 
@@ -138,9 +145,9 @@ void main() {
       find.descendant(of: _fabSurface(), matching: find.byType(BackdropFilter)),
     );
     expect(blur.enabled, isTrue);
-    // 外形与经典 FAB 一致：主题圆角 20、高 56。
-    expect(surface.borderRadius, BorderRadius.circular(20));
-    expect(tester.getSize(_fabSurface()).height, 56);
+    // 外形与经典 FAB 一致：直径 56 的圆形。
+    expect(surface.borderRadius, BorderRadius.circular(28));
+    expect(tester.getSize(_fabSurface()), const Size(56, 56));
     expect(_fabUnderOpacity(tester), isFalse);
     await _unmount(tester);
   });
