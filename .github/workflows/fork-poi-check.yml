@@ -1,0 +1,24 @@
+name: POI compatibility checks
+on:
+  push:
+    branches: [fork/poi-check]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-flutter
+      - name: Format changes
+        run: |
+          dart format lib/core/services/location_resolver_service.dart lib/core/services/location_resolver_models.dart lib/core/services/location_reverse_geocoder.dart lib/core/services/location_poi.dart lib/ui/diaries/models/diary_location.dart lib/ui/diaries/widgets/publish_location_precision_picker.dart lib/ui/diaries/controllers/diary_location_preference.dart lib/ui/diaries/controllers/diary_meta_actions.dart lib/ui/diaries/widgets/publish_panel/publish_place_history_page.dart lib/ui/diaries/widgets/publish_panel/publish_place_row.dart lib/ui/diaries/widgets/publish_diary_panel.dart test/ui/settings/settings_visual_style_test.dart test/core/services/location_resolver_service_test.dart test/ui/diaries/models/diary_location_test.dart lib/ui/diaries/widgets/publish_panel/publish_context_fields.dart test/ui/diaries/widgets/publish_place_history_test.dart test/support/publish_panel_driver.dart
+          flutter gen-l10n
+          git diff --stat
+          git diff -- lib/core/services/location_resolver_service.dart lib/core/services/location_resolver_models.dart lib/core/services/location_reverse_geocoder.dart lib/core/services/location_poi.dart lib/ui/diaries/models/diary_location.dart lib/ui/diaries/widgets/publish_location_precision_picker.dart lib/ui/diaries/controllers/diary_location_preference.dart lib/ui/diaries/controllers/diary_meta_actions.dart lib/ui/diaries/widgets/publish_panel/publish_place_history_page.dart lib/ui/diaries/widgets/publish_panel/publish_place_row.dart lib/ui/diaries/widgets/publish_diary_panel.dart test/ui/settings/settings_visual_style_test.dart test/core/services/location_resolver_service_test.dart test/ui/diaries/models/diary_location_test.dart lib/ui/diaries/widgets/publish_panel/publish_context_fields.dart test/ui/diaries/widgets/publish_place_history_test.dart test/support/publish_panel_driver.dart
+      - name: Analyze
+        run: flutter analyze --no-pub
+      - name: Regression tests
+        if: ${{ !cancelled() }}
+        run: flutter test --no-pub test/core/services/location_resolver_service_test.dart test/core/services/qweather_weather_service_test.dart test/ui/diaries/models/diary_location_test.dart test/ui/diaries/widgets/publish_place_history_test.dart test/ui/diaries/pages/publish_location_precision_test.dart test/ui/settings/settings_visual_style_test.dart
