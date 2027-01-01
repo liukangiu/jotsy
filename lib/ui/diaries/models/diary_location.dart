@@ -44,7 +44,10 @@ class DiaryLocationLabel {
       ],
       DiaryLocationPrecision.street || DiaryLocationPrecision.address =>
         street == null
-            ? [city, district, if (precision == DiaryLocationPrecision.address) _text(components['poiAddress']) ?? township else township]
+            ? (precision == DiaryLocationPrecision.address &&
+                      _text(components['poiAddress']) != null
+                  ? [city, district, _text(components['poiAddress'])]
+                  : [city, township ?? district])
             : [
                 city,
                 district,

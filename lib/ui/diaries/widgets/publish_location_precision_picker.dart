@@ -171,7 +171,9 @@ class _PublishLocationPrecisionPickerState
     Map<String, Object?>? previewComponents,
   ) {
     final onChanged = widget.onChanged;
-    final preview = precision == DiaryLocationPrecision.poi && previewComponents?['poiName'] == null
+    final preview =
+        precision == DiaryLocationPrecision.poi &&
+            previewComponents?['poiName'] == null
         ? null
         : DiaryLocationLabel.format(previewComponents, precision);
     return ExpressiveMenuItem(

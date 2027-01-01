@@ -73,24 +73,46 @@ class _SearchService extends LocationResolverService {
   const _SearchService() : super(webApiKey: 'test');
 
   @override
-  Future<List<ResolvedLocation>> searchPlaces(String keyword, {String? city}) async => [
-    ResolvedLocation(latitude: 31, longitude: 117, addressComponent: {'city': '合肥市', 'district': '肥西县', 'poiName': keyword}),
+  Future<List<ResolvedLocation>> searchPlaces(
+    String keyword, {
+    String? city,
+  }) async => [
+    ResolvedLocation(
+      latitude: 31,
+      longitude: 117,
+      addressComponent: {'city': '合肥市', 'district': '肥西县', 'poiName': keyword},
+    ),
   ];
 }
 
 void main() {
-  testWidgets('online search works with empty history and saves selected place', (tester) async {
-    final panel = await _mount(tester, places: [], locationService: const _SearchService());
-    await _openPlaces(tester, panel);
-    final search = find.descendant(of: find.byType(PublishPlaceHistoryPage), matching: find.byType(TextField));
-    await tester.enterText(search, '堰湖山庄');
-    await tester.pump(const Duration(milliseconds: 450));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('堰湖山庄'));
-    await tester.pumpAndSettle();
-    expect(panel.locationText, '合肥市 · 肥西县 · 堰湖山庄');
-    expect(panel.draft.value.locationLatitude, 31);
-  });
+  testWidgets(
+    'online search works with empty history and saves selected place',
+    (tester) async {
+      final panel = await _mount(
+        tester,
+        places: [],
+        locationService: const _SearchService(),
+      );
+      await _openPlaces(tester, panel);
+      final search = find.descendant(
+        of: find.byType(PublishPlaceHistoryPage),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(search, '堰湖山庄');
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PublishPlaceRow),
+          matching: find.text('堰湖山庄'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(panel.locationText, '合肥市 · 肥西县 · 堰湖山庄');
+      expect(panel.draft.value.locationLatitude, 31);
+    },
+  );
 
   testWidgets('recent places under an empty field fill it with one tap', (
     tester,

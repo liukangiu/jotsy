@@ -150,23 +150,43 @@ class _PublishPlaceHistoryPageState
               child: ListView(
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   if (nearby.isNotEmpty) ...[
-                    heading(_query.trim().isEmpty ? l10n.placeNearbyTitle : l10n.placeHistorySearchHint),
+                    heading(
+                      _query.trim().isEmpty
+                          ? l10n.placeNearbyTitle
+                          : l10n.placeHistorySearchHint,
+                    ),
                     for (final place in nearby) row(place, 'poi_'),
                   ],
                   if (_searching)
-                    const Center(child: SizedBox(width: 20, height: 20, child: ExpressiveLoadingIndicator())),
+                    const Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: ExpressiveLoadingIndicator(),
+                      ),
+                    ),
                   if (_searchFailed)
-                    TextButton(onPressed: () => _onQueryChanged(_query), child: Text(l10n.commonRetry)),
+                    TextButton(
+                      onPressed: () => _onQueryChanged(_query),
+                      child: Text(l10n.commonRetry),
+                    ),
                   if (recent.isNotEmpty) ...[
                     if (online) heading(l10n.placeHistoryTitle),
                     for (final place in recent) row(place, 'place_row_'),
                   ],
-                  if (nearby.isEmpty && recent.isEmpty && !_searching && !_searchFailed)
+                  if (nearby.isEmpty &&
+                      recent.isEmpty &&
+                      !_searching &&
+                      !_searchFailed)
                     if (_query.trim().isNotEmpty)
-                      Text(l10n.placeHistorySearchEmpty(_query.trim()), textAlign: TextAlign.center)
+                      Text(
+                        l10n.placeHistorySearchEmpty(_query.trim()),
+                        textAlign: TextAlign.center,
+                      )
                     else
                       Text(l10n.placeNearbyEmpty, textAlign: TextAlign.center),
                 ],

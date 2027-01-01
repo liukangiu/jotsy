@@ -69,7 +69,11 @@ class _AmapReverseGeocoder {
       );
     }
 
-    final (nearby, suggested) = _nearbyPoiLocations(regeo['pois'], position, addressComponent);
+    final (nearby, suggested) = _nearbyPoiLocations(
+      regeo['pois'],
+      position,
+      addressComponent,
+    );
     if (suggested != null) addressComponent['poiName'] = suggested;
     final township = _normalizeOptionalText(addressComponent['township']);
     final formattedAddress = _normalizeOptionalText(regeo['formatted_address']);
