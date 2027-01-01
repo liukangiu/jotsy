@@ -49,14 +49,32 @@ jobs:
         run: |
           set -euo pipefail
           apk="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
-          test -s "$apk"
+          test -s "$apk" || { echo "::error::Release APK not found"; exit 1; }
           apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
-          test -n "$apksigner"
-          report="$("$apksigner" verify --verbose --print-certs --min-sdk-version 23 "$apk")"
-          for scheme in 'v1 scheme (JAR signing)' 'v2 scheme (APK Signature Scheme v2)' 'v3 scheme (APK Signature Scheme v3)'; do
-            grep -Fqx "Verified using ${scheme}: true" <<< "$report"
+          test -n "$apksigner" || { echo "::error::apksigner not found"; exit 1; }
+          # Print the public signing report for diagnosis; it contains no private key.
+          if ! report="$("$apksigner" verify --verbose --print-certs --min-sdk-version 23 "$apk" 2>&1)"; then
+            printf '%s\n' "$report"
+            echo "::error::APK signature verification failed"
+            exit 1
+          fi
+          printf '%s\n' "$report"
+          for version in 1 2 3; do
+            if ! grep -Ei "^Verified using v${version} scheme[[:space:]]*\([^)]*\):[[:space:]]*true[[:space:]]*$" <<< "$report"; then
+              echo "::error::APK is missing a verified v${version} signature"
+              exit 1
+            fi
           done
-          grep -Fqi 'Signer #1 certificate SHA-256 digest: 7d900144e18ccee3b59e71205b8ff45f26400cfa377f1840dd4e28b6363cd8f9' <<< "$report"
+          # Normalize the printed public fingerprint, but require the exact expected signer.
+          expected='7d900144e18ccee3b59e71205b8ff45f26400cfa377f1840dd4e28b6363cd8f9'
+          actual="$(awk 'tolower($0) ~ /signer #1 certificate sha-256 digest:/ {
+            sub(/^[^:]*:/,""); gsub(/[:[:space:]]/,""); print tolower($0)
+          }' <<< "$report")"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::APK signer certificate does not match the expected fork key"
+            exit 1
+          fi
+          echo "Verified APK with the expected permanent signing certificate"
           mkdir -p fork-release
           cp "$apk" fork-release/jotsy-arm64-v8a-release.apk
           (cd fork-release && sha256sum -- *.apk > SHA256SUMS.txt)
