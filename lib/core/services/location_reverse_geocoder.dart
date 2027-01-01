@@ -4,9 +4,10 @@ part of 'location_resolver_service.dart';
 /// 坐标转换与逆地理编码共用 HTTP 错误映射；每次请求的超时覆盖连接、
 /// 响应头和完整正文，防止收到响应头后断流使按钮永久处于等待状态。
 class _AmapReverseGeocoder {
-  const _AmapReverseGeocoder(this.webApiKey);
+  const _AmapReverseGeocoder(this.webApiKey, this.webApiSecret);
 
   final String webApiKey;
+  final String webApiSecret;
   static const _networkTimeout = Duration(seconds: 10);
 
   Future<_ReverseGeocodeResult> resolve(Position position) async {
@@ -82,10 +83,14 @@ class _AmapReverseGeocoder {
     Map<String, String> parameters,
   ) async {
     final client = HttpClient();
-    final uri = Uri.https('restapi.amap.com', path, {
-      'key': webApiKey,
-      ...parameters,
-    });
+    final query = <String, String>{'key': webApiKey, ...parameters};
+    if (webApiSecret.isNotEmpty) {
+      // 高德数字签名使用未转义的参数值，按参数名排序后拼接私钥。
+      final keys = query.keys.toList()..sort();
+      final payload = keys.map((key) => '$key=${query[key]}').join('&');
+      query['sig'] = md5.convert(utf8.encode('$payload$webApiSecret')).toString();
+    }
+    final uri = Uri.https('restapi.amap.com', path, query);
     try {
       final body = await (() async {
         final response = await AppDiagnostics.request(

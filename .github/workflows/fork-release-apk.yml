@@ -45,6 +45,7 @@ jobs:
       - name: Write Android runtime secrets
         env:
           AMAP_WEB_API_KEY: ${{ secrets.AMAP_WEB_API_KEY }}
+          AMAP_WEB_API_SECRET: ${{ secrets.AMAP_WEB_API_SECRET }}
           QWEATHER_CREDENTIAL_ID: ${{ secrets.QWEATHER_CREDENTIAL_ID }}
           QWEATHER_API_KEY: ${{ secrets.QWEATHER_API_KEY }}
           QWEATHER_API_HOST: ${{ secrets.QWEATHER_API_HOST }}
@@ -81,6 +82,7 @@ jobs:
             "${#QWEATHER_API_HOST}"
 
           require_single_line_secret AMAP_WEB_API_KEY "$AMAP_WEB_API_KEY"
+          require_single_line_secret AMAP_WEB_API_SECRET "$AMAP_WEB_API_SECRET"
           require_single_line_secret QWEATHER_CREDENTIAL_ID "$QWEATHER_CREDENTIAL_ID"
           require_single_line_secret QWEATHER_API_KEY "$QWEATHER_API_KEY"
           require_single_line_secret QWEATHER_API_HOST "$QWEATHER_API_HOST"
@@ -88,6 +90,10 @@ jobs:
           if [[ ! "$AMAP_WEB_API_KEY" =~ ^[A-Za-z0-9]{32}$ ]]; then
             fail_runtime_secret "Secret AMAP_WEB_API_KEY must be a 32-character alphanumeric key"
           fi
+
+          # Keep the signing secret out of tracked source and command arguments.
+          umask 077
+          python3 -c 'import json, os; print(json.dumps({"AMAP_WEB_API_SECRET": os.environ["AMAP_WEB_API_SECRET"]}))' > android/fork-runtime-defines.json
 
           touch android/local.properties
           {
@@ -107,7 +113,7 @@ jobs:
           grep -Eq '^qweather\.api_host=.+$' android/local.properties ||
             fail_runtime_secret 'Failed to write qweather.api_host'
       - name: Build signed arm64 release APK
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64 --dart-define-from-file=android/fork-runtime-defines.json
       - name: Verify APK and prepare release files
         shell: bash
         run: |
@@ -154,7 +160,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -f android/key.properties android/fork-release.jks
+          rm -f android/key.properties android/fork-release.jks android/fork-runtime-defines.json
           if [[ -f android/local.properties ]]; then
             sed -i -E '/^(amap\.web\.api\.key|qweather\.credential_id|qweather\.api_key|qweather\.api_host)=/d' android/local.properties
           fi

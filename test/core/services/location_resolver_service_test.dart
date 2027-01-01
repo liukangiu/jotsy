@@ -51,6 +51,24 @@ void main() {
     expect(result.longitude, 121.4737);
   });
 
+  test('配置数字签名时两个高德请求分别签名并隔离缓存', () async {
+    await service.resolveCurrentLocation();
+    const signed = LocationResolverService(
+      webApiKey: 'test-key',
+      webApiSecret: ' dummy-secret ',
+    );
+    await signed.resolveCurrentLocation();
+    await signed.resolveCurrentLocation();
+
+    expect(harness.requests, hasLength(4));
+    expect(harness.requests[2].queryParameters['sig'],
+        '6d1fd89fabed83c4ffb77e92ce4fd5df');
+    expect(harness.requests[3].queryParameters['sig'],
+        'e22d4435f30786893903e3dc7e086107');
+    expect(harness.requests[2].queryParameters.values,
+        isNot(contains('dummy-secret')));
+  });
+
   test('缺少 API key 时不请求权限或访问定位', () async {
     await expectLater(
       const LocationResolverService(webApiKey: ' ').resolveCurrentLocation(),
