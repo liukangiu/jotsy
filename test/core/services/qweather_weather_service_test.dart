@@ -87,12 +87,19 @@ void main() {
     responseBody['temperature'] = {'value': 26.2, 'unit': '°F'};
     await expectLater(
       service.fetchNow(latitude: 31.2304, longitude: 121.4737),
-      throwsA(isA<QWeatherException>().having(
-        (error) => error.type, 'type', QWeatherErrorType.parseError,
-      )),
+      throwsA(
+        isA<QWeatherException>().having(
+          (error) => error.type,
+          'type',
+          QWeatherErrorType.parseError,
+        ),
+      ),
     );
     responseBody['temperature'] = validTemperature;
-    final result = await service.fetchNow(latitude: 31.2304, longitude: 121.4737);
+    final result = await service.fetchNow(
+      latitude: 31.2304,
+      longitude: 121.4737,
+    );
     expect(result.displayText, '晴 26℃');
     expect(requestCount, 2);
   });

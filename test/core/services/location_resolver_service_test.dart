@@ -61,12 +61,18 @@ void main() {
     await signed.resolveCurrentLocation();
 
     expect(harness.requests, hasLength(4));
-    expect(harness.requests[2].queryParameters['sig'],
-        '6d1fd89fabed83c4ffb77e92ce4fd5df');
-    expect(harness.requests[3].queryParameters['sig'],
-        'e22d4435f30786893903e3dc7e086107');
-    expect(harness.requests[2].queryParameters.values,
-        isNot(contains('dummy-secret')));
+    expect(
+      harness.requests[2].queryParameters['sig'],
+      '6d1fd89fabed83c4ffb77e92ce4fd5df',
+    );
+    expect(
+      harness.requests[3].queryParameters['sig'],
+      'e22d4435f30786893903e3dc7e086107',
+    );
+    expect(
+      harness.requests[2].queryParameters.values,
+      isNot(contains('dummy-secret')),
+    );
   });
 
   test('缺少 API key 时不请求权限或访问定位', () async {

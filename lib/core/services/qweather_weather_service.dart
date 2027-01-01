@@ -111,7 +111,10 @@ class QWeatherWeatherService {
           return request.close().timeout(_timeout);
         },
       );
-      final body = await response.transform(utf8.decoder).join().timeout(_timeout);
+      final body = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(_timeout);
       final decoded = _decodeJson(body);
 
       if (response.statusCode != HttpStatus.ok) {

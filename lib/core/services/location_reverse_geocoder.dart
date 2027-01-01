@@ -88,7 +88,9 @@ class _AmapReverseGeocoder {
       // 高德数字签名使用未转义的参数值，按参数名排序后拼接私钥。
       final keys = query.keys.toList()..sort();
       final payload = keys.map((key) => '$key=${query[key]}').join('&');
-      query['sig'] = md5.convert(utf8.encode('$payload$webApiSecret')).toString();
+      query['sig'] = md5
+          .convert(utf8.encode('$payload$webApiSecret'))
+          .toString();
     }
     final uri = Uri.https('restapi.amap.com', path, query);
     try {
