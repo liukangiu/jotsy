@@ -67,9 +67,17 @@ jobs:
           done
           # Normalize the printed public fingerprint, but require the exact expected signer.
           expected='7d900144e18ccee3b59e71205b8ff45f26400cfa377f1840dd4e28b6363cd8f9'
-          actual="$(awk 'tolower($0) ~ /signer #1 certificate sha-256 digest:/ {
-            sub(/^[^:]*:/,""); gsub(/[:[:space:]]/,""); print tolower($0)
-          }' <<< "$report")"
+          # Recent apksigner versions use "V3.0 Signer:" rather than "Signer #1".
+          grep -Eiq '^Number of signers:[[:space:]]*1[[:space:]]*$' <<< "$report" ||
+            { echo "::error::Expected exactly one APK signer"; exit 1; }
+          actual="$(awk '{
+            line=tolower($0)
+            if (line ~ /^[[:space:]]*(signer #[0-9]+[[:space:]]+|v[0-9]+([.][0-9]+)?[[:space:]]+signer:[[:space:]]*)certificate sha-256 digest:/) {
+              sub(/^.*certificate sha-256 digest:[[:space:]]*/,"",line)
+              gsub(/[:[:space:]]/,"",line)
+              print line
+            }
+          }' <<< "$report" | sort -u)"
           if [[ "$actual" != "$expected" ]]; then
             echo "::error::APK signer certificate does not match the expected fork key"
             exit 1
