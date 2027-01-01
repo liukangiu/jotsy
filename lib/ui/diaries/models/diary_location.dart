@@ -5,7 +5,8 @@ enum DiaryLocationPrecision {
   district,
   township,
   street,
-  address;
+  address,
+  poi;
 
   static DiaryLocationPrecision parse(Object? value) => values.firstWhere(
     (precision) => precision.name == value,
@@ -35,9 +36,15 @@ class DiaryLocationLabel {
       DiaryLocationPrecision.city => [city],
       DiaryLocationPrecision.district => [city, district],
       DiaryLocationPrecision.township => [city, township ?? district],
+      DiaryLocationPrecision.poi => [
+        city,
+        district,
+        _text(components['poiName']) ??
+            (street == null ? township : '$street${number ?? ''}'),
+      ],
       DiaryLocationPrecision.street || DiaryLocationPrecision.address =>
         street == null
-            ? [city, township ?? district]
+            ? [city, district, if (precision == DiaryLocationPrecision.address) _text(components['poiAddress']) ?? township else township]
             : [
                 city,
                 district,

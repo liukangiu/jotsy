@@ -84,9 +84,9 @@ class PublishContextFields extends ConsumerWidget {
             // 手机同步过来的日记。
             secondaryAction: IconButton(
               onPressed: onOpenPlaces,
-              tooltip: l10n.placeHistoryTitle,
+              tooltip: l10n.placePickerTitle,
               visualDensity: VisualDensity.compact,
-              icon: const FaIcon(FontAwesomeIcons.clockRotateLeft, size: 14),
+              icon: const FaIcon(FontAwesomeIcons.list, size: 14),
             ),
           ),
         ),

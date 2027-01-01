@@ -58,6 +58,7 @@ class _PublishLocationPrecisionPickerState
     DiaryLocationPrecision.township => l10n.locationPrecisionTownship,
     DiaryLocationPrecision.street => l10n.locationPrecisionStreet,
     DiaryLocationPrecision.address => l10n.locationPrecisionAddress,
+    DiaryLocationPrecision.poi => l10n.locationPrecisionPoi,
   };
 
   /// 菜单在页面销毁时也会关闭，回调晚于 dispose 时不能再 setState。
@@ -170,7 +171,9 @@ class _PublishLocationPrecisionPickerState
     Map<String, Object?>? previewComponents,
   ) {
     final onChanged = widget.onChanged;
-    final preview = DiaryLocationLabel.format(previewComponents, precision);
+    final preview = precision == DiaryLocationPrecision.poi && previewComponents?['poiName'] == null
+        ? null
+        : DiaryLocationLabel.format(previewComponents, precision);
     return ExpressiveMenuItem(
       selected: precision == widget.precision,
       onPressed: onChanged == null ? null : () => onChanged(precision),

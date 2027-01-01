@@ -67,12 +67,44 @@ void main() {
     );
     expect(
       harness.requests[3].queryParameters['sig'],
-      'e22d4435f30786893903e3dc7e086107',
+      '672b1bfa2f1db118cfb7737086ee7652',
     );
     expect(
       harness.requests[2].queryParameters.values,
       isNot(contains('dummy-secret')),
     );
+  });
+
+  test('同门牌号的小区优先于附近门口并保留多个候选', () async {
+    final response = harness.responses['/v3/geocode/regeo'] as Map;
+    final regeo = response['regeocode'] as Map;
+    regeo['pois'] = [
+      {'name': '小区西门', 'distance': '15', 'address': '陆家嘴环路1号'},
+      {'name': '小区', 'distance': '214', 'address': '陆家嘴环路1号'},
+      {'name': '远处商店', 'distance': '301'},
+    ];
+    final result = await service.resolveCurrentLocation();
+    expect(result.addressComponent['poiName'], '小区');
+    expect(result.nearbyPlaces.map((p) => p.addressComponent['poiName']), ['小区', '小区西门']);
+    expect(result.nearbyPlaces.first.latitude, result.latitude);
+    expect(harness.requests.last.queryParameters['extensions'], 'all');
+  });
+
+  test('搜索地点返回选定地点而非手机坐标，忽略非法结果', () async {
+    harness.responses['/v3/place/text'] = {
+      'status': '1',
+      'pois': [
+        {'name': '测试公园', 'cityname': '上海市', 'adname': '浦东新区', 'location': '121.478223,31.228458'},
+        {'name': '非法地点', 'location': '999,999'},
+      ],
+    };
+    final results = await service.searchPlaces('公园', city: '上海市');
+    expect(results, hasLength(1));
+    expect(results.single.addressComponent['poiName'], '测试公园');
+    expect(results.single.latitude, closeTo(31.2304, 0.001));
+    expect(results.single.longitude, closeTo(121.4737, 0.001));
+    expect(harness.requests.single.path, '/v3/place/text');
+    expect(harness.requests.single.queryParameters['keywords'], '公园');
   });
 
   test('缺少 API key 时不请求权限或访问定位', () async {

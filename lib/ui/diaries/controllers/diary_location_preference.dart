@@ -10,7 +10,9 @@ class DiaryLocationPreference {
   /// 新建日记的初始层级；未保存过或无法识别时为默认层级。
   static Future<DiaryLocationPrecision> load(WidgetRef ref) async {
     final settings = await ref.read(settingsServiceProvider.future);
-    return DiaryLocationPrecision.parse(settings.diaryLocationPrecisionRaw);
+    return settings.diaryLocationPrecisionRaw == null
+        ? DiaryLocationPrecision.poi
+        : DiaryLocationPrecision.parse(settings.diaryLocationPrecisionRaw);
   }
 
   /// 必须在用户操作的同步阶段调用（读取 ref 不能晚于页面销毁）。写入失败

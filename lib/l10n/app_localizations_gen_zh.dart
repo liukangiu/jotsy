@@ -1820,6 +1820,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locationPrecisionAddress => '门牌号';
 
   @override
+  String get locationPrecisionPoi => '地点名称';
+
+  @override
   String get locationUnsupported => '当前平台暂不支持自动获取位置。';
 
   @override
@@ -13657,6 +13660,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get placeHistoryTitle => '用过的地点';
+
+  @override
+  String get placePickerTitle => '选择地点';
+
+  @override
+  String get placeNearbyTitle => '附近地点';
+
+  @override
+  String get placeNearbyEmpty => '获取位置或搜索地点。';
 
   @override
   String get placeHistorySearchHint => '搜索地点';

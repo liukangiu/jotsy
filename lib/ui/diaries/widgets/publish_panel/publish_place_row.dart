@@ -53,7 +53,10 @@ class PublishPlaceRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final parts = PlaceLabelParts.of(place.label);
-    final region = parts.region;
+    final region = place.uses == 0
+        ? [parts.region, place.addressComponent?['poiAddress']]
+            .whereType<String>().join(' · ')
+        : parts.region;
     // 未选中的底色与标签行同口径：玻璃面板上为半透明凹槽色。
     final idle = OnGlass.of(context)
         ? OnGlass.wellColor(colorScheme)
@@ -105,7 +108,7 @@ class PublishPlaceRow extends StatelessWidget {
                                   : FontWeight.w600,
                             ),
                           ),
-                          if (region != null) ...<Widget>[
+                          if (region != null && region.isNotEmpty) ...<Widget>[
                             const SizedBox(height: 2),
                             Text(
                               region,
@@ -119,8 +122,8 @@ class PublishPlaceRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Column(
+                    if (place.uses > 0) const SizedBox(width: 12),
+                    if (place.uses > 0) Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[

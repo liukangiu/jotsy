@@ -1836,6 +1836,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get locationPrecisionAddress => '番地';
 
   @override
+  String get locationPrecisionPoi => '場所名';
+
+  @override
   String get locationUnsupported => 'このプラットフォームでは位置情報の自動取得に対応していません。';
 
   @override
@@ -13867,6 +13870,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placeHistoryTitle => '使った場所';
+
+  @override
+  String get placePickerTitle => '場所を選択';
+
+  @override
+  String get placeNearbyTitle => '近くの場所';
+
+  @override
+  String get placeNearbyEmpty => '現在地を取得するか、場所を検索してください。';
 
   @override
   String get placeHistorySearchHint => '場所を検索';

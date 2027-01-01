@@ -3390,6 +3390,12 @@ abstract class AppLocalizations {
   /// **'House number'**
   String get locationPrecisionAddress;
 
+  /// Address detail option showing the selected point of interest.
+  ///
+  /// In en, this message translates to:
+  /// **'Place name'**
+  String get locationPrecisionPoi;
+
   /// Hint when automatic location is unavailable on the current platform.
   ///
   /// In en, this message translates to:
@@ -24653,6 +24659,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent places'**
   String get placeHistoryTitle;
+
+  /// Title of the place selection panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose place'**
+  String get placePickerTitle;
+
+  /// Heading for nearby points of interest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby places'**
+  String get placeNearbyTitle;
+
+  /// Hint when the place picker has no nearby or recent places.
+  ///
+  /// In en, this message translates to:
+  /// **'Get your location or search for a place.'**
+  String get placeNearbyEmpty;
 
   /// Publish panel recent places page: placeholder of the search field.
   ///

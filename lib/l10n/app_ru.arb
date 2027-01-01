@@ -2585,6 +2585,10 @@
   "@locationPrecisionAddress": {
     "description": "Address detail option including the road and house number when available."
   },
+  "locationPrecisionPoi": "Название места",
+  "@locationPrecisionPoi": {
+    "description": "Address detail option showing the selected point of interest."
+  },
   "locationUnsupported": "На этой платформе автоматическое определение места не поддерживается.",
   "@locationUnsupported": {
     "description": "Hint when automatic location is unavailable on the current platform."
@@ -19792,6 +19796,18 @@
   "placeHistoryTitle": "Недавние места",
   "@placeHistoryTitle": {
     "description": "Publish panel: title of the recent places sub-page and tooltip of the button that opens it (places used in earlier diaries)."
+  },
+  "placePickerTitle": "Выбрать место",
+  "@placePickerTitle": {
+    "description": "Title of the place selection panel."
+  },
+  "placeNearbyTitle": "Места поблизости",
+  "@placeNearbyTitle": {
+    "description": "Heading for nearby points of interest."
+  },
+  "placeNearbyEmpty": "Определите местоположение или найдите место.",
+  "@placeNearbyEmpty": {
+    "description": "Hint when the place picker has no nearby or recent places."
   },
   "placeHistorySearchHint": "Поиск мест",
   "@placeHistorySearchHint": {

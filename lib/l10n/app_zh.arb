@@ -2585,6 +2585,10 @@
   "@locationPrecisionAddress": {
     "description": "Address detail option including the road and house number when available."
   },
+  "locationPrecisionPoi": "地点名称",
+  "@locationPrecisionPoi": {
+    "description": "Address detail option showing the selected point of interest."
+  },
   "locationUnsupported": "当前平台暂不支持自动获取位置。",
   "@locationUnsupported": {
     "description": "Hint when automatic location is unavailable on the current platform."
@@ -19792,6 +19796,18 @@
   "placeHistoryTitle": "用过的地点",
   "@placeHistoryTitle": {
     "description": "Publish panel: title of the recent places sub-page and tooltip of the button that opens it (places used in earlier diaries)."
+  },
+  "placePickerTitle": "选择地点",
+  "@placePickerTitle": {
+    "description": "Title of the place selection panel."
+  },
+  "placeNearbyTitle": "附近地点",
+  "@placeNearbyTitle": {
+    "description": "Heading for nearby points of interest."
+  },
+  "placeNearbyEmpty": "获取位置或搜索地点。",
+  "@placeNearbyEmpty": {
+    "description": "Hint when the place picker has no nearby or recent places."
   },
   "placeHistorySearchHint": "搜索地点",
   "@placeHistorySearchHint": {

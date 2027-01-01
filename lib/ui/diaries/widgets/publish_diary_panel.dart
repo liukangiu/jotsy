@@ -491,11 +491,12 @@ class _PublishDiaryPanelState extends ConsumerState<PublishDiaryPanel> {
         PublishPanelPageScaffold(
           progress: _progress,
           headerHeight: _collapsedHeight,
-          header: subHeader(l10n.placeHistoryTitle),
+          header: subHeader(l10n.placePickerTitle),
           content: ValueListenableBuilder<bool>(
             valueListenable: widget.actions.locating,
             builder: (context, locating, _) => PublishPlaceHistoryPage(
               draft: widget.draft,
+              actions: widget.actions,
               enabled: !locating,
               // 先写进草稿再回主页：滑回去时行已标为选中、“此时此地”里
               // 已是刚选的地点。

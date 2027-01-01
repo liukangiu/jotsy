@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/core/services/location_resolver_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:node_diary/core/database/app_database.dart';
@@ -192,11 +193,13 @@ Widget publishPanelHost({
   double textScale = 1,
   TagPickerSort tagPickerSort = TagPickerSort.custom,
   List<DiaryPlaceUsage> places = const <DiaryPlaceUsage>[],
+  LocationResolverService? locationService,
 }) {
   return ProviderScope(
     overrides: [
       tagListProvider.overrideWith((ref) => Stream.value(tags)),
       diaryPlaceHistoryProvider.overrideWith((ref) => Stream.value(places)),
+      locationResolverServiceProvider.overrideWith((ref) async => locationService),
       tagPickerSortProvider.overrideWith(
         () => _MemoryTagPickerSort(tagPickerSort),
       ),

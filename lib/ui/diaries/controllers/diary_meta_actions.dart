@@ -54,6 +54,7 @@ class DiaryMetaActions {
   final bool Function() _isBusy;
 
   final ValueNotifier<bool> locating = ValueNotifier<bool>(false);
+  final nearbyPlaces = ValueNotifier<List<DiaryPlaceUsage>>(const []);
   final ValueNotifier<bool> weatherLoading = ValueNotifier<bool>(false);
   final ValueNotifier<bool> importingCover = ValueNotifier<bool>(false);
   bool _disposed = false;
@@ -162,6 +163,7 @@ class DiaryMetaActions {
       }
       final result = await service.resolveCurrentLocation();
       if (!context.mounted) return;
+      nearbyPlaces.value = result.nearbyPlaces.map(_poiUsage).toList(growable: false);
       draft.applyResolvedLocation(result);
       located = true;
     } on LocationResolveException catch (error) {
@@ -185,6 +187,28 @@ class DiaryMetaActions {
     }
   }
 
+  DiaryPlaceUsage _poiUsage(ResolvedLocation result) => DiaryPlaceUsage(
+    label: DiaryLocationLabel.format(result.addressComponent, DiaryLocationPrecision.poi)!,
+    uses: 0,
+    lastUsedAt: DateTime.now(),
+    precision: DiaryLocationPrecision.poi.name,
+    latitude: result.latitude,
+    longitude: result.longitude,
+    addressComponent: result.addressComponent,
+  );
+
+  Future<List<DiaryPlaceUsage>> searchPlaces(String keyword) async {
+    final service = await _ref.read(locationResolverServiceProvider.future);
+    if (_disposed || service == null) return const [];
+    final components = draft.value.autoAddressComponent;
+    final city = components?['city'];
+    final results = await service.searchPlaces(
+      keyword,
+      city: city is String ? city : null,
+    );
+    return results.map(_poiUsage).toList(growable: false);
+  }
+
   /// 选用一个用过的地点（[DiaryMetaDraftController.applyPlace]），代替一次
   /// 定位：带坐标的地点在发布页允许自动获取地点与天气、且天气还空着时顺带
   /// 静默取天气；关闭该开关后仍保留地点与坐标回填，但不发起天气网络请求。
@@ -192,6 +216,8 @@ class DiaryMetaActions {
   /// 正在定位时忽略：定位结果晚到会把刚选的地点覆盖掉。
   Future<void> selectPlace(BuildContext context, DiaryPlaceUsage place) async {
     if (locating.value) return;
+    if (!nearbyPlaces.value.contains(place)) nearbyPlaces.value = const [];
+    if (place.uses == 0) unawaited(DiaryLocationPreference.remember(_ref, DiaryLocationPrecision.poi));
     draft.applyPlace(place);
     if (place.hasCoordinates &&
         autoWeatherAfterLocate &&
@@ -268,6 +294,7 @@ class DiaryMetaActions {
   void dispose() {
     _disposed = true;
     locating.dispose();
+    nearbyPlaces.dispose();
     weatherLoading.dispose();
     importingCover.dispose();
   }

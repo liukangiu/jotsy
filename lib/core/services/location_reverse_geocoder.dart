@@ -36,7 +36,8 @@ class _AmapReverseGeocoder {
     }
     final decoded = await _getJson('/v3/geocode/regeo', {
       'location': '$longitude,$latitude',
-      'extensions': 'base',
+      'extensions': 'all',
+      'radius': '300',
     });
     final regeo = decoded['regeocode'];
     if (regeo is! Map<String, dynamic>) {
@@ -68,6 +69,8 @@ class _AmapReverseGeocoder {
       );
     }
 
+    final (nearby, suggested) = _nearbyPoiLocations(regeo['pois'], position, addressComponent);
+    if (suggested != null) addressComponent['poiName'] = suggested;
     final township = _normalizeOptionalText(addressComponent['township']);
     final formattedAddress = _normalizeOptionalText(regeo['formatted_address']);
 
@@ -75,7 +78,17 @@ class _AmapReverseGeocoder {
       township: township,
       formattedAddress: formattedAddress,
       addressComponent: addressComponent,
+      nearbyPlaces: nearby,
     );
+  }
+
+  Future<List<ResolvedLocation>> search(String keyword, {String? city}) async {
+    final decoded = await _getJson('/v3/place/text', {
+      'keywords': keyword,
+      if (city != null && city.isNotEmpty) 'city': city,
+      'offset': '20',
+    });
+    return _searchPoiLocations(decoded['pois']);
   }
 
   Future<Map<String, dynamic>> _getJson(

@@ -8,6 +8,7 @@ class ResolvedLocation {
     required this.addressComponent,
     this.township,
     this.formattedAddress,
+    this.nearbyPlaces = const [],
   });
 
   /// 设备原始 WGS84 坐标；高德转换后的坐标只用于地址请求，不落盘。
@@ -16,6 +17,7 @@ class ResolvedLocation {
   final String? township;
   final String? formattedAddress;
   final Map<String, Object?> addressComponent;
+  final List<ResolvedLocation> nearbyPlaces;
 }
 
 /// 定位异常类型，用于映射可读提示。
@@ -59,11 +61,13 @@ class _ReverseGeocodeResult {
     required this.addressComponent,
     this.township,
     this.formattedAddress,
+    required this.nearbyPlaces,
   });
 
   final String? township;
   final String? formattedAddress;
   final Map<String, Object?> addressComponent;
+  final List<ResolvedLocation> nearbyPlaces;
 }
 
 class _ResolvedLocationCacheEntry {

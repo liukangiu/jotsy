@@ -45,8 +45,8 @@ void main() {
       final icons = find.byWidgetPredicate(
         (widget) =>
             widget is FaIcon &&
-            (widget.icon == FontAwesomeIcons.palette ||
-                widget.icon == FontAwesomeIcons.toggleOn),
+            (widget.icon == const FaIcon(FontAwesomeIcons.palette).icon ||
+                widget.icon == const FaIcon(FontAwesomeIcons.toggleOn).icon),
       );
       expect(icons, findsNWidgets(2));
       Color background(int index) {

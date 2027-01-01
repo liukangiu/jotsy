@@ -2585,6 +2585,10 @@
   "@locationPrecisionAddress": {
     "description": "Address detail option including the road and house number when available."
   },
+  "locationPrecisionPoi": "場所名",
+  "@locationPrecisionPoi": {
+    "description": "Address detail option showing the selected point of interest."
+  },
   "locationUnsupported": "このプラットフォームでは位置情報の自動取得に対応していません。",
   "@locationUnsupported": {
     "description": "Hint when automatic location is unavailable on the current platform."
@@ -19792,6 +19796,18 @@
   "placeHistoryTitle": "使った場所",
   "@placeHistoryTitle": {
     "description": "Publish panel: title of the recent places sub-page and tooltip of the button that opens it (places used in earlier diaries)."
+  },
+  "placePickerTitle": "場所を選択",
+  "@placePickerTitle": {
+    "description": "Title of the place selection panel."
+  },
+  "placeNearbyTitle": "近くの場所",
+  "@placeNearbyTitle": {
+    "description": "Heading for nearby points of interest."
+  },
+  "placeNearbyEmpty": "現在地を取得するか、場所を検索してください。",
+  "@placeNearbyEmpty": {
+    "description": "Hint when the place picker has no nearby or recent places."
   },
   "placeHistorySearchHint": "場所を検索",
   "@placeHistorySearchHint": {

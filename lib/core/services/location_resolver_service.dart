@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import 'app_platform.dart';
 part 'location_device_position.dart';
 part 'location_resolver_models.dart';
 part 'location_reverse_geocoder.dart';
+part 'location_poi.dart';
 
 /// 发布与编辑共用的定位入口：检查前台授权、获取 WGS84 坐标，再解析地址。
 /// 短期缓存只在权限与系统开关仍有效时复用；地址失败不写缓存，允许立即重试。
@@ -30,6 +32,18 @@ class LocationResolverService {
 
   @visibleForTesting
   static void debugClearCache() => _resolvedLocationCache.clear();
+
+  /// Search by name even when GPS permission is unavailable.
+  Future<List<ResolvedLocation>> searchPlaces(String keyword, {String? city}) {
+    final key = webApiKey.trim();
+    if (key.isEmpty || keyword.trim().isEmpty) {
+      return Future.value(const <ResolvedLocation>[]);
+    }
+    return _AmapReverseGeocoder(key, webApiSecret.trim()).search(
+      keyword.trim(),
+      city: city,
+    );
+  }
 
   Future<ResolvedLocation> resolveCurrentLocation() async {
     if (!AppPlatform.supportsAutoLocation) {
@@ -64,6 +78,7 @@ class LocationResolverService {
       township: regeo.township,
       formattedAddress: regeo.formattedAddress,
       addressComponent: regeo.addressComponent,
+      nearbyPlaces: regeo.nearbyPlaces,
     );
     _resolvedLocationCache[cacheKey] = _ResolvedLocationCacheEntry(
       location: resolved,

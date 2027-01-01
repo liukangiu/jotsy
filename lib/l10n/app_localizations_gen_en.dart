@@ -1914,6 +1914,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPrecisionAddress => 'House number';
 
   @override
+  String get locationPrecisionPoi => 'Place name';
+
+  @override
   String get locationUnsupported =>
       'Automatic location is not supported on this platform.';
 
@@ -15485,6 +15488,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeHistoryTitle => 'Recent places';
+
+  @override
+  String get placePickerTitle => 'Choose place';
+
+  @override
+  String get placeNearbyTitle => 'Nearby places';
+
+  @override
+  String get placeNearbyEmpty => 'Get your location or search for a place.';
 
   @override
   String get placeHistorySearchHint => 'Search places';

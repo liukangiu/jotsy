@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/core/services/location_resolver_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:node_diary/core/database/app_database.dart';
 import 'package:node_diary/ui/diaries/models/diary_meta_draft.dart';
@@ -39,6 +40,7 @@ Future<PublishPanelDriver> _mount(
   Size size = const Size(400, 900),
   String locale = 'en',
   double textScale = 1,
+  LocationResolverService? locationService,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -46,6 +48,7 @@ Future<PublishPanelDriver> _mount(
   await tester.pumpWidget(
     publishPanelHost(
       places: places ?? _places,
+      locationService: locationService,
       draft: draft,
       locale: locale,
       textScale: textScale,
@@ -57,7 +60,7 @@ Future<PublishPanelDriver> _mount(
 }
 
 Finder _placesButton(PublishPanelDriver panel) =>
-    find.byTooltip(panel.l10n.placeHistoryTitle);
+    find.byTooltip(panel.l10n.placePickerTitle);
 
 Future<void> _openPlaces(WidgetTester tester, PublishPanelDriver panel) async {
   await tester.ensureVisible(_placesButton(panel));
@@ -66,7 +69,29 @@ Future<void> _openPlaces(WidgetTester tester, PublishPanelDriver panel) async {
   await tester.pumpAndSettle();
 }
 
+class _SearchService extends LocationResolverService {
+  const _SearchService() : super(webApiKey: 'test');
+
+  @override
+  Future<List<ResolvedLocation>> searchPlaces(String keyword, {String? city}) async => [
+    ResolvedLocation(latitude: 31, longitude: 117, addressComponent: {'city': '合肥市', 'district': '肥西县', 'poiName': keyword}),
+  ];
+}
+
 void main() {
+  testWidgets('online search works with empty history and saves selected place', (tester) async {
+    final panel = await _mount(tester, places: [], locationService: const _SearchService());
+    await _openPlaces(tester, panel);
+    final search = find.descendant(of: find.byType(PublishPlaceHistoryPage), matching: find.byType(TextField));
+    await tester.enterText(search, '堰湖山庄');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('堰湖山庄'));
+    await tester.pumpAndSettle();
+    expect(panel.locationText, '合肥市 · 肥西县 · 堰湖山庄');
+    expect(panel.draft.value.locationLatitude, 31);
+  });
+
   testWidgets('recent places under an empty field fill it with one tap', (
     tester,
   ) async {

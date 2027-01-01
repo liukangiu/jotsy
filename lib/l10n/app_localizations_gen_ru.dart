@@ -1948,6 +1948,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get locationPrecisionAddress => 'Номер дома';
 
   @override
+  String get locationPrecisionPoi => 'Название места';
+
+  @override
   String get locationUnsupported =>
       'На этой платформе автоматическое определение места не поддерживается.';
 
@@ -16078,6 +16081,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get placeHistoryTitle => 'Недавние места';
+
+  @override
+  String get placePickerTitle => 'Выбрать место';
+
+  @override
+  String get placeNearbyTitle => 'Места поблизости';
+
+  @override
+  String get placeNearbyEmpty => 'Определите местоположение или найдите место.';
 
   @override
   String get placeHistorySearchHint => 'Поиск мест';
