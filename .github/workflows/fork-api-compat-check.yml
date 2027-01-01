@@ -1,0 +1,22 @@
+name: API compatibility checks
+on:
+  push:
+    branches: [fork/api-compat-check]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-flutter
+      - name: Format changed Dart files
+        run: |
+          dart format lib/core/services/location_resolver_service.dart lib/core/services/location_reverse_geocoder.dart test/core/services/location_resolver_service_test.dart lib/core/services/qweather_weather_service.dart test/core/services/qweather_weather_service_test.dart
+          git diff -- '*.dart'
+      - name: Analyze
+        run: flutter analyze --no-pub
+      - name: API regression tests
+        if: ${{ !cancelled() }}
+        run: flutter test --no-pub test/core/services/location_resolver_service_test.dart test/core/services/qweather_weather_service_test.dart
