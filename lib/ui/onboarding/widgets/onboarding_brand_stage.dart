@@ -1,8 +1,7 @@
 // 开场动画与欢迎页共享的品牌图形拼接舞台。
 //
-// 几何完全与 `LaunchBrandMark` 同源（封皮、4 枚装订环、封面标签按 85×100
-// 网格绘制），外包两层圆角图标底板、波纹与星点：
-// - 开场阶段：居中拼接（封皮 → 装订环 → 标签 → 外/内圆角底板 → 轻弹与波纹
+// 双流线图形完全与 `LaunchBrandMark` 同源，外包两层圆角底板、波纹与星点：
+// - 开场阶段：居中出现（品牌图形 → 外/内圆角底板 → 轻弹与波纹
 //   + 星点 → 字母逐字弹起 + 副标），点按任意处可立即跳过；
 // - 欢迎阶段：品牌图形平滑缩放并移到内容列左上角（132 → 72dp），与欢迎正文
 //   构成连续共享元素。
@@ -12,6 +11,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../app/launch_brand_mark.dart';
 import '../../../app/theme/expressive_motion.dart';
 
 /// 品牌图标拼接图层（尺寸固定 132×132，缩放由外层动画驱动）。
@@ -46,14 +46,6 @@ class OnboardingBrandMarkTile extends StatelessWidget {
     final bodyT = Curves.easeOutBack.transform(_seg(0.05, 0.34));
     final bodyOpacity = Curves.easeOut.transform(_seg(0.05, 0.18));
 
-    final r1T = Curves.easeOutBack.transform(_seg(0.20, 0.40));
-    final r2T = Curves.easeOutBack.transform(_seg(0.23, 0.43));
-    final r3T = Curves.easeOutBack.transform(_seg(0.26, 0.46));
-    final r4T = Curves.easeOutBack.transform(_seg(0.29, 0.49));
-
-    final labelT = Curves.easeOutBack.transform(_seg(0.35, 0.54));
-    final labelOpacity = Curves.easeOut.transform(_seg(0.35, 0.45));
-
     final tileOuterT = Curves.easeOutBack.transform(_seg(0.42, 0.67));
     final tileOuterOpacity = Curves.easeOut.transform(_seg(0.42, 0.54));
     final tileInnerT = Curves.easeOutBack.transform(_seg(0.45, 0.70));
@@ -66,34 +58,6 @@ class OnboardingBrandMarkTile extends StatelessWidget {
 
     final rippleP = _seg(0.66, 0.98);
     final sparkP = _seg(0.67, 0.98);
-
-    Widget buildRing(double top, double t, double dyOffset) {
-      final opacity = t.clamp(0.0, 1.0);
-      final dx = -56 * (1 - t);
-      final dy = dyOffset * (1 - t);
-      final scale = 0.35 + 0.65 * t;
-      return Positioned(
-        left: 0,
-        top: top,
-        child: Opacity(
-          opacity: opacity,
-          child: Transform.translate(
-            offset: Offset(dx, dy),
-            child: Transform.scale(
-              scale: scale,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: scheme.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
 
     return SizedBox(
       width: baseSize,
@@ -158,65 +122,22 @@ class OnboardingBrandMarkTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                // 笔记本主体：严格对应 LaunchBrandMark 85×100 网格缩放到 68×80。
-                Positioned(
-                  left: 32,
-                  top: 26,
-                  width: 68,
-                  height: 80,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: <Widget>[
-                      buildRing(12, r1T, -24),
-                      buildRing(28, r2T, 22),
-                      buildRing(44, r3T, -24),
-                      buildRing(60, r4T, 22),
-                      Positioned(
-                        left: 4,
-                        top: 0,
-                        width: 64,
-                        height: 80,
-                        child: Opacity(
-                          opacity: bodyOpacity,
-                          child: Transform.translate(
-                            offset: Offset(0, 34 * (1 - bodyT)),
-                            child: Transform.rotate(
-                              angle: -0.45 * (1 - bodyT),
-                              child: Transform.scale(
-                                scale: 0.22 + 0.78 * bodyT,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: scheme.primary,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ),
-                            ),
+                // 与原生闪屏使用同一轮廓，仅保留原有入场动效。
+                Positioned.fill(
+                  child: Center(
+                    child: Opacity(
+                      opacity: bodyOpacity,
+                      child: Transform.translate(
+                        offset: Offset(0, 34 * (1 - bodyT)),
+                        child: Transform.rotate(
+                          angle: -0.45 * (1 - bodyT),
+                          child: Transform.scale(
+                            scale: 0.22 + 0.78 * bodyT,
+                            child: const LaunchBrandMark(),
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 16,
-                        top: 16,
-                        width: 40,
-                        height: 16,
-                        child: Opacity(
-                          opacity: labelOpacity,
-                          child: Transform.rotate(
-                            angle: -0.14 * (1 - labelT),
-                            child: Transform.scale(
-                              scale: 1 + 0.9 * (1 - labelT),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: tileInner,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
