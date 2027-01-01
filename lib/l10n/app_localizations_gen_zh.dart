@@ -3530,6 +3530,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diaryCardStyleTitleWeight => '标题字重';
 
   @override
+  String get diaryCardStylePreviewWeight => '摘要字重';
+
+  @override
+  String get diaryCardStyleDateSize => '日期字号';
+
+  @override
+  String get diaryCardStyleDateWeight => '日期字重';
+
+  @override
+  String get diaryCardStyleMetaWeight => '辅助文字字重';
+
+  @override
+  String get diaryCardStyleLocationCompact => '简略';
+
+  @override
+  String get diaryCardStyleLocationFull => '完整';
+
+  @override
+  String get diaryCardStyleFooterOnlyWhenChanged => '仅修改后显示更新时间';
+
+  @override
   String get diaryCardStyleWeightRegular => '常规';
 
   @override
@@ -3724,7 +3745,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diaryCardStyleSampleTag3 => '读书';
 
   @override
-  String get diaryCardStyleSampleLocation => '海边栈道';
+  String get diaryCardStyleSampleLocation => '青岛市 · 市南区 · 海边栈道';
 
   @override
   String get diaryCardStyleSampleNotebook => '旅行手账';

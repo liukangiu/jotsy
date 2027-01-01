@@ -28,6 +28,37 @@ DiaryCardResolvedStyle _resolve(
 }
 
 void main() {
+  for (final brightness in Brightness.values) {
+    for (final mode in [DiaryCardMode.list, DiaryCardMode.waterfall]) {
+      test('independent date and text weights in $mode / $brightness', () {
+        final resolved = _resolve(
+          DiaryCardStyle.defaults.copyWith(
+            typography: const DiaryCardTypography(
+              dateScale: 1.2,
+              metaScale: 0.9,
+              previewWeight: DiaryCardTitleWeight.regular,
+              dateWeight: DiaryCardTitleWeight.bold,
+              metaWeight: DiaryCardTitleWeight.medium,
+            ),
+          ),
+          mode,
+          brightness: brightness,
+        );
+        final compact = mode == DiaryCardMode.waterfall;
+        expect(
+          resolved.eyebrowStyle?.fontSize,
+          closeTo((compact ? 12 : 13) * 1.2, 0.001),
+        );
+        expect(resolved.eyebrowStyle?.fontWeight, FontWeight.w700);
+        expect(resolved.previewStyle?.fontWeight, FontWeight.w400);
+        expect(resolved.footerStyle?.fontWeight, FontWeight.w500);
+        expect(
+          resolved.footerStyle?.fontSize,
+          closeTo((compact ? 11 : 11.5) * 0.9, 0.001),
+        );
+      });
+    }
+  }
   group('default style uses lighter typography and existing geometry', () {
     for (final brightness in Brightness.values) {
       test('list text styles and geometry in $brightness', () {

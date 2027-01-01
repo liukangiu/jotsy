@@ -5092,6 +5092,34 @@
   "@diaryCardStyleTitleWeight": {
     "description": "Diary card style settings: title font weight."
   },
+  "diaryCardStylePreviewWeight": "Насыщенность текста",
+  "@diaryCardStylePreviewWeight": {
+    "description": "Diary card style settings: excerpt font weight."
+  },
+  "diaryCardStyleDateSize": "Размер даты",
+  "@diaryCardStyleDateSize": {
+    "description": "Diary card style settings: date size scale."
+  },
+  "diaryCardStyleDateWeight": "Насыщенность даты",
+  "@diaryCardStyleDateWeight": {
+    "description": "Diary card style settings: date font weight."
+  },
+  "diaryCardStyleMetaWeight": "Насыщенность доп. текста",
+  "@diaryCardStyleMetaWeight": {
+    "description": "Diary card style settings: footer font weight."
+  },
+  "diaryCardStyleLocationCompact": "Кратко",
+  "@diaryCardStyleLocationCompact": {
+    "description": "Diary card style settings: compact location label."
+  },
+  "diaryCardStyleLocationFull": "Полностью",
+  "@diaryCardStyleLocationFull": {
+    "description": "Diary card style settings: full location label."
+  },
+  "diaryCardStyleFooterOnlyWhenChanged": "Показывать время только после правки",
+  "@diaryCardStyleFooterOnlyWhenChanged": {
+    "description": "Diary card style settings: hide update time when not edited."
+  },
   "diaryCardStyleWeightRegular": "Обычная",
   "@diaryCardStyleWeightRegular": {
     "description": "Diary card style settings: regular weight."
@@ -5348,7 +5376,7 @@
   "@diaryCardStyleSampleTag3": {
     "description": "Diary card style settings: preview sample tag."
   },
-  "diaryCardStyleSampleLocation": "Набережная у моря",
+  "diaryCardStyleSampleLocation": "Циндао · район Шинань · Набережная у моря",
   "@diaryCardStyleSampleLocation": {
     "description": "Diary card style settings: location of a preview sample entry."
   },

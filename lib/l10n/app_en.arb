@@ -5092,6 +5092,34 @@
   "@diaryCardStyleTitleWeight": {
     "description": "Diary card style settings: title font weight."
   },
+  "diaryCardStylePreviewWeight": "Excerpt weight",
+  "@diaryCardStylePreviewWeight": {
+    "description": "Diary card style settings: excerpt font weight."
+  },
+  "diaryCardStyleDateSize": "Date size",
+  "@diaryCardStyleDateSize": {
+    "description": "Diary card style settings: date size scale."
+  },
+  "diaryCardStyleDateWeight": "Date weight",
+  "@diaryCardStyleDateWeight": {
+    "description": "Diary card style settings: date font weight."
+  },
+  "diaryCardStyleMetaWeight": "Extra text weight",
+  "@diaryCardStyleMetaWeight": {
+    "description": "Diary card style settings: footer font weight."
+  },
+  "diaryCardStyleLocationCompact": "Compact",
+  "@diaryCardStyleLocationCompact": {
+    "description": "Diary card style settings: compact location label."
+  },
+  "diaryCardStyleLocationFull": "Full",
+  "@diaryCardStyleLocationFull": {
+    "description": "Diary card style settings: full location label."
+  },
+  "diaryCardStyleFooterOnlyWhenChanged": "Only show after editing",
+  "@diaryCardStyleFooterOnlyWhenChanged": {
+    "description": "Diary card style settings: hide update time when not edited."
+  },
   "diaryCardStyleWeightRegular": "Regular",
   "@diaryCardStyleWeightRegular": {
     "description": "Diary card style settings: regular weight."
@@ -5348,7 +5376,7 @@
   "@diaryCardStyleSampleTag3": {
     "description": "Diary card style settings: preview sample tag."
   },
-  "diaryCardStyleSampleLocation": "Seaside boardwalk",
+  "diaryCardStyleSampleLocation": "Qingdao · Shinan District · Seaside boardwalk",
   "@diaryCardStyleSampleLocation": {
     "description": "Diary card style settings: location of a preview sample entry."
   },

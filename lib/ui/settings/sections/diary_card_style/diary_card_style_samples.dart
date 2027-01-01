@@ -40,6 +40,7 @@ List<DiaryWithTags> buildDiaryCardStyleSamples(
     required String title,
     required String text,
     required DateTime createdAt,
+    DateTime? updatedAt,
     required List<Object> extraEmbeds,
     required Map<String, Object> context,
     String? cover,
@@ -59,7 +60,7 @@ List<DiaryWithTags> buildDiaryCardStyleSamples(
       metadata: jsonEncode(<String, Object>{'context': context}),
       cover: cover,
       createdAt: createdAt,
-      updatedAt: createdAt,
+      updatedAt: updatedAt ?? createdAt,
       isArchived: false,
       isPinned: pinned,
       isDeleted: false,
@@ -101,6 +102,7 @@ List<DiaryWithTags> buildDiaryCardStyleSamples(
         title: l10n.diaryCardStyleSampleTitle2,
         text: l10n.diaryCardStyleSampleBody2,
         createdAt: now.subtract(const Duration(days: 1, hours: 3)),
+        updatedAt: now.subtract(const Duration(days: 1, hours: 2)),
         extraEmbeds: const <Object>[
           <String, Object>{
             'insert': <String, Object>{'image': hiking},

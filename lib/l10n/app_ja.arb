@@ -5092,6 +5092,34 @@
   "@diaryCardStyleTitleWeight": {
     "description": "Diary card style settings: title font weight."
   },
+  "diaryCardStylePreviewWeight": "抜粋の太さ",
+  "@diaryCardStylePreviewWeight": {
+    "description": "Diary card style settings: excerpt font weight."
+  },
+  "diaryCardStyleDateSize": "日付の文字サイズ",
+  "@diaryCardStyleDateSize": {
+    "description": "Diary card style settings: date size scale."
+  },
+  "diaryCardStyleDateWeight": "日付の太さ",
+  "@diaryCardStyleDateWeight": {
+    "description": "Diary card style settings: date font weight."
+  },
+  "diaryCardStyleMetaWeight": "補足情報の太さ",
+  "@diaryCardStyleMetaWeight": {
+    "description": "Diary card style settings: footer font weight."
+  },
+  "diaryCardStyleLocationCompact": "簡略",
+  "@diaryCardStyleLocationCompact": {
+    "description": "Diary card style settings: compact location label."
+  },
+  "diaryCardStyleLocationFull": "すべて",
+  "@diaryCardStyleLocationFull": {
+    "description": "Diary card style settings: full location label."
+  },
+  "diaryCardStyleFooterOnlyWhenChanged": "編集後のみ更新日時を表示",
+  "@diaryCardStyleFooterOnlyWhenChanged": {
+    "description": "Diary card style settings: hide update time when not edited."
+  },
   "diaryCardStyleWeightRegular": "標準",
   "@diaryCardStyleWeightRegular": {
     "description": "Diary card style settings: regular weight."
@@ -5348,7 +5376,7 @@
   "@diaryCardStyleSampleTag3": {
     "description": "Diary card style settings: preview sample tag."
   },
-  "diaryCardStyleSampleLocation": "海辺の遊歩道",
+  "diaryCardStyleSampleLocation": "青島市 · 市南区 · 海辺の遊歩道",
   "@diaryCardStyleSampleLocation": {
     "description": "Diary card style settings: location of a preview sample entry."
   },

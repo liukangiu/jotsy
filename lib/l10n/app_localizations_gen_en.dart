@@ -3955,6 +3955,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryCardStyleTitleWeight => 'Title weight';
 
   @override
+  String get diaryCardStylePreviewWeight => 'Excerpt weight';
+
+  @override
+  String get diaryCardStyleDateSize => 'Date size';
+
+  @override
+  String get diaryCardStyleDateWeight => 'Date weight';
+
+  @override
+  String get diaryCardStyleMetaWeight => 'Extra text weight';
+
+  @override
+  String get diaryCardStyleLocationCompact => 'Compact';
+
+  @override
+  String get diaryCardStyleLocationFull => 'Full';
+
+  @override
+  String get diaryCardStyleFooterOnlyWhenChanged => 'Only show after editing';
+
+  @override
   String get diaryCardStyleWeightRegular => 'Regular';
 
   @override
@@ -4156,7 +4177,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryCardStyleSampleTag3 => 'Reading';
 
   @override
-  String get diaryCardStyleSampleLocation => 'Seaside boardwalk';
+  String get diaryCardStyleSampleLocation =>
+      'Qingdao · Shinan District · Seaside boardwalk';
 
   @override
   String get diaryCardStyleSampleNotebook => 'Travel journal';

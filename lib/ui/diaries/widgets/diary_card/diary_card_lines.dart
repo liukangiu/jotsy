@@ -187,6 +187,7 @@ class DiaryCardLines {
     final timeLabel = DiaryCardDateFormatter.footer(
       l10n: context.l10n,
       mode: meta.footerTime,
+      onlyWhenChanged: meta.footerOnlyWhenChanged,
       createdAt: diary.diary.createdAt,
       updatedAt: diary.diary.updatedAt,
       now: DateTime.now(),
@@ -202,7 +203,7 @@ class DiaryCardLines {
             meta: meta,
             textStyle: resolved.footerStyle,
             color: appearance.footerColor,
-            location: viewData.location,
+            location: meta.locationLabel(viewData.location),
             energyLevel: viewData.energyLevel,
             wordCount: viewData.wordCount,
             media: meta.showMedia ? viewData.media : null,

@@ -6444,6 +6444,48 @@ abstract class AppLocalizations {
   /// **'Title weight'**
   String get diaryCardStyleTitleWeight;
 
+  /// Diary card style settings: excerpt font weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Excerpt weight'**
+  String get diaryCardStylePreviewWeight;
+
+  /// Diary card style settings: date size scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Date size'**
+  String get diaryCardStyleDateSize;
+
+  /// Diary card style settings: date font weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Date weight'**
+  String get diaryCardStyleDateWeight;
+
+  /// Diary card style settings: footer font weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra text weight'**
+  String get diaryCardStyleMetaWeight;
+
+  /// Diary card style settings: compact location label.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get diaryCardStyleLocationCompact;
+
+  /// Diary card style settings: full location label.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get diaryCardStyleLocationFull;
+
+  /// Diary card style settings: hide update time when not edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only show after editing'**
+  String get diaryCardStyleFooterOnlyWhenChanged;
+
   /// Diary card style settings: regular weight.
   ///
   /// In en, this message translates to:
@@ -6831,7 +6873,7 @@ abstract class AppLocalizations {
   /// Diary card style settings: location of a preview sample entry.
   ///
   /// In en, this message translates to:
-  /// **'Seaside boardwalk'**
+  /// **'Qingdao · Shinan District · Seaside boardwalk'**
   String get diaryCardStyleSampleLocation;
 
   /// Diary card style preview: name of the sample notebook shown on sample cards.

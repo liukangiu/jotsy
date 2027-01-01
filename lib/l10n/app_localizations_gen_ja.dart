@@ -3583,6 +3583,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diaryCardStyleTitleWeight => 'タイトルの太さ';
 
   @override
+  String get diaryCardStylePreviewWeight => '抜粋の太さ';
+
+  @override
+  String get diaryCardStyleDateSize => '日付の文字サイズ';
+
+  @override
+  String get diaryCardStyleDateWeight => '日付の太さ';
+
+  @override
+  String get diaryCardStyleMetaWeight => '補足情報の太さ';
+
+  @override
+  String get diaryCardStyleLocationCompact => '簡略';
+
+  @override
+  String get diaryCardStyleLocationFull => 'すべて';
+
+  @override
+  String get diaryCardStyleFooterOnlyWhenChanged => '編集後のみ更新日時を表示';
+
+  @override
   String get diaryCardStyleWeightRegular => '標準';
 
   @override
@@ -3780,7 +3801,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diaryCardStyleSampleTag3 => '読書';
 
   @override
-  String get diaryCardStyleSampleLocation => '海辺の遊歩道';
+  String get diaryCardStyleSampleLocation => '青島市 · 市南区 · 海辺の遊歩道';
 
   @override
   String get diaryCardStyleSampleNotebook => '旅行記';

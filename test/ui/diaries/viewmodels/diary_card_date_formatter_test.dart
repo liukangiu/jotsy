@@ -93,6 +93,29 @@ void main() {
         );
       });
 
+      test('only after editing hides update time, not creation time', () {
+        String? footer(DiaryCardFooterTime mode, DateTime updated) =>
+            DiaryCardDateFormatter.footer(
+              l10n: l10n,
+              mode: mode,
+              createdAt: written,
+              updatedAt: updated,
+              now: now,
+              onlyWhenChanged: true,
+            );
+        expect(footer(DiaryCardFooterTime.relativeUpdated, written), isNull);
+        expect(footer(DiaryCardFooterTime.absoluteUpdated, written), isNull);
+        expect(
+          footer(
+            DiaryCardFooterTime.absoluteUpdated,
+            written.add(const Duration(seconds: 1)),
+          ),
+          isNull,
+        );
+        expect(footer(DiaryCardFooterTime.absoluteUpdated, edited), isNotNull);
+        expect(footer(DiaryCardFooterTime.created, written), isNotNull);
+      });
+
       test('footer modes', () {
         String? footer(DiaryCardFooterTime mode) =>
             DiaryCardDateFormatter.footer(

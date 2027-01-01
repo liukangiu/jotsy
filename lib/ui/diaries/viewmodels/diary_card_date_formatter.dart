@@ -90,7 +90,16 @@ abstract final class DiaryCardDateFormatter {
     required DateTime updatedAt,
     required DateTime now,
     DayBoundary boundary = DayBoundary.midnight,
+    bool onlyWhenChanged = false,
   }) {
+    // 时间的显示精度是分钟，避免刚创建时几毫秒差异造成重复时间。
+    if (onlyWhenChanged &&
+        (mode == DiaryCardFooterTime.relativeUpdated ||
+            mode == DiaryCardFooterTime.absoluteUpdated) &&
+        updatedAt.millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute <=
+            createdAt.millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute) {
+      return null;
+    }
     return switch (mode) {
       DiaryCardFooterTime.relativeUpdated =>
         RelativeTimeFormatter.formatUpdatedAt(

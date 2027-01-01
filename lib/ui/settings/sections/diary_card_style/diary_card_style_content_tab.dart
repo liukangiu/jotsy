@@ -13,6 +13,8 @@ import '../settings_diary_card_section.dart';
 import 'diary_card_style_common.dart';
 import '../../widgets/style_editor/style_editor_common.dart';
 
+enum _LocationDisplay { hidden, compact, full }
+
 /// “内容”标签页：标题/摘要显隐与行数、“无标题”占位、标签（数量沿用独立的
 /// 旧设置）、置顶标记、心情天气与底栏附加信息。“无标题”占位只在显示标题时
 /// 才有意义，标题关闭时随之收起。
@@ -186,10 +188,38 @@ class DiaryCardStyleContentTab extends ConsumerWidget {
         SettingsCardGroup(
           title: l10n.diaryCardStyleExtras,
           children: <Widget>[
-            SettingsSwitchTile(
+            SettingsChoiceTile(
               title: l10n.diaryCardStyleShowLocation,
-              value: meta.showLocation,
-              onChanged: (bool v) => commitMeta(meta.copyWith(showLocation: v)),
+              child: ExpressiveButtonGroup<_LocationDisplay>(
+                minSegmentWidth: 80,
+                segments: <ButtonSegment<_LocationDisplay>>[
+                  ButtonSegment<_LocationDisplay>(
+                    value: _LocationDisplay.hidden,
+                    label: Text(l10n.diaryCardStyleCoverHidden),
+                  ),
+                  ButtonSegment<_LocationDisplay>(
+                    value: _LocationDisplay.compact,
+                    label: Text(l10n.diaryCardStyleLocationCompact),
+                  ),
+                  ButtonSegment<_LocationDisplay>(
+                    value: _LocationDisplay.full,
+                    label: Text(l10n.diaryCardStyleLocationFull),
+                  ),
+                ],
+                selected: <_LocationDisplay>{
+                  !meta.showLocation
+                      ? _LocationDisplay.hidden
+                      : meta.compactLocation
+                      ? _LocationDisplay.compact
+                      : _LocationDisplay.full,
+                },
+                onSelectionChanged: (Set<_LocationDisplay> v) => commitMeta(
+                  meta.copyWith(
+                    showLocation: v.single != _LocationDisplay.hidden,
+                    compactLocation: v.single == _LocationDisplay.compact,
+                  ),
+                ),
+              ),
             ),
             SettingsSwitchTile(
               title: l10n.diaryCardStyleShowEnergy,

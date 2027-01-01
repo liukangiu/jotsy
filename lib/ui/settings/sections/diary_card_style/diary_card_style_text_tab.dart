@@ -46,6 +46,36 @@ class DiaryCardStyleTextTab extends StatelessWidget {
       );
     }
 
+    Widget weight({
+      required String title,
+      required DiaryCardTitleWeight value,
+      required DiaryCardTypography Function(DiaryCardTitleWeight) apply,
+    }) {
+      return SettingsChoiceTile(
+        title: title,
+        child: ExpressiveButtonGroup<DiaryCardTitleWeight>(
+          minSegmentWidth: 80,
+          segments: <ButtonSegment<DiaryCardTitleWeight>>[
+            ButtonSegment<DiaryCardTitleWeight>(
+              value: DiaryCardTitleWeight.regular,
+              label: Text(l10n.diaryCardStyleWeightRegular),
+            ),
+            ButtonSegment<DiaryCardTitleWeight>(
+              value: DiaryCardTitleWeight.medium,
+              label: Text(l10n.diaryCardStyleWeightMedium),
+            ),
+            ButtonSegment<DiaryCardTitleWeight>(
+              value: DiaryCardTitleWeight.bold,
+              label: Text(l10n.diaryCardStyleWeightBold),
+            ),
+          ],
+          selected: <DiaryCardTitleWeight>{value},
+          onSelectionChanged: (v) =>
+              controller.commit(withTypography(apply(v.single))),
+        ),
+      );
+    }
+
     return StyleEditorTabList(
       children: <Widget>[
         SettingsCardGroup(
@@ -57,38 +87,21 @@ class DiaryCardStyleTextTab extends StatelessWidget {
               range: DiaryCardStyleLimits.titleScale,
               apply: (v) => typography.copyWith(titleScale: v),
             ),
-            SettingsChoiceTile(
+            weight(
               title: l10n.diaryCardStyleTitleWeight,
-              child: ExpressiveButtonGroup<DiaryCardTitleWeight>(
-                minSegmentWidth: 80,
-                segments: <ButtonSegment<DiaryCardTitleWeight>>[
-                  ButtonSegment<DiaryCardTitleWeight>(
-                    value: DiaryCardTitleWeight.regular,
-                    label: Text(l10n.diaryCardStyleWeightRegular),
-                  ),
-                  ButtonSegment<DiaryCardTitleWeight>(
-                    value: DiaryCardTitleWeight.medium,
-                    label: Text(l10n.diaryCardStyleWeightMedium),
-                  ),
-                  ButtonSegment<DiaryCardTitleWeight>(
-                    value: DiaryCardTitleWeight.bold,
-                    label: Text(l10n.diaryCardStyleWeightBold),
-                  ),
-                ],
-                selected: <DiaryCardTitleWeight>{typography.titleWeight},
-                onSelectionChanged: (Set<DiaryCardTitleWeight> v) =>
-                    controller.commit(
-                      withTypography(
-                        typography.copyWith(titleWeight: v.single),
-                      ),
-                    ),
-              ),
+              value: typography.titleWeight,
+              apply: (v) => typography.copyWith(titleWeight: v),
             ),
             scale(
               title: l10n.diaryCardStylePreviewSize,
               value: typography.previewScale,
               range: DiaryCardStyleLimits.previewScale,
               apply: (v) => typography.copyWith(previewScale: v),
+            ),
+            weight(
+              title: l10n.diaryCardStylePreviewWeight,
+              value: typography.previewWeight ?? DiaryCardTitleWeight.regular,
+              apply: (v) => typography.copyWith(previewWeight: v),
             ),
             SettingsChoiceTile(
               title: l10n.diaryCardStyleLineHeight,
@@ -116,10 +129,29 @@ class DiaryCardStyleTextTab extends StatelessWidget {
               ),
             ),
             scale(
+              title: l10n.diaryCardStyleDateSize,
+              value: typography.effectiveDateScale,
+              range: DiaryCardStyleLimits.metaScale,
+              apply: (v) => typography.copyWith(dateScale: v),
+            ),
+            weight(
+              title: l10n.diaryCardStyleDateWeight,
+              value: typography.dateWeight,
+              apply: (v) => typography.copyWith(dateWeight: v),
+            ),
+            scale(
               title: l10n.diaryCardStyleMetaSize,
               value: typography.metaScale,
               range: DiaryCardStyleLimits.metaScale,
-              apply: (v) => typography.copyWith(metaScale: v),
+              apply: (v) => typography.copyWith(
+                metaScale: v,
+                dateScale: typography.effectiveDateScale,
+              ),
+            ),
+            weight(
+              title: l10n.diaryCardStyleMetaWeight,
+              value: typography.metaWeight ?? DiaryCardTitleWeight.regular,
+              apply: (v) => typography.copyWith(metaWeight: v),
             ),
           ],
         ),

@@ -11,6 +11,10 @@ class DiaryCardTypography {
     this.titleScale = 1,
     this.titleWeight = DiaryCardTitleWeight.medium,
     this.previewScale = 1,
+    this.previewWeight,
+    this.dateScale,
+    this.dateWeight = DiaryCardTitleWeight.regular,
+    this.metaWeight,
     this.lineHeight = DiaryCardLineHeight.standard,
     this.metaScale = 1,
     this.textAlign = DiaryCardTextAlign.start,
@@ -24,9 +28,16 @@ class DiaryCardTypography {
   final double titleScale;
   final DiaryCardTitleWeight titleWeight;
   final double previewScale;
+  final DiaryCardTitleWeight? previewWeight;
+
+  /// 未设置时沿用旧辅助文字字号，确保旧配置显示不变。
+  final double? dateScale;
+  double get effectiveDateScale => dateScale ?? metaScale;
+  final DiaryCardTitleWeight dateWeight;
+  final DiaryCardTitleWeight? metaWeight;
   final DiaryCardLineHeight lineHeight;
 
-  /// 眉线日期、底栏时间、标签与印章等辅助文字的缩放。
+  /// 底栏时间、标签与印章等辅助文字的缩放。旧日期字号默认跟随此值。
   final double metaScale;
   final DiaryCardTextAlign textAlign;
   final DiaryCardColorSpec titleColor;
@@ -41,6 +52,10 @@ class DiaryCardTypography {
     double? titleScale,
     DiaryCardTitleWeight? titleWeight,
     double? previewScale,
+    DiaryCardTitleWeight? previewWeight,
+    double? dateScale,
+    DiaryCardTitleWeight? dateWeight,
+    DiaryCardTitleWeight? metaWeight,
     DiaryCardLineHeight? lineHeight,
     double? metaScale,
     DiaryCardTextAlign? textAlign,
@@ -52,6 +67,10 @@ class DiaryCardTypography {
       titleScale: titleScale ?? this.titleScale,
       titleWeight: titleWeight ?? this.titleWeight,
       previewScale: previewScale ?? this.previewScale,
+      previewWeight: previewWeight ?? this.previewWeight,
+      dateScale: dateScale ?? this.dateScale,
+      dateWeight: dateWeight ?? this.dateWeight,
+      metaWeight: metaWeight ?? this.metaWeight,
       lineHeight: lineHeight ?? this.lineHeight,
       metaScale: metaScale ?? this.metaScale,
       textAlign: textAlign ?? this.textAlign,
@@ -83,6 +102,16 @@ class DiaryCardTypography {
         d.previewScale,
         DiaryCardStyleLimits.previewScale,
       ),
+      previewWeight: _optionalWeight(json['previewWeight']),
+      dateScale: json['dateScale'] is num
+          ? _double(json['dateScale'], 1, DiaryCardStyleLimits.metaScale)
+          : null,
+      dateWeight: _enumByName(
+        DiaryCardTitleWeight.values,
+        json['dateWeight'],
+        d.dateWeight,
+      ),
+      metaWeight: _optionalWeight(json['metaWeight']),
       lineHeight: _enumByName(
         DiaryCardLineHeight.values,
         json['lineHeight'],
@@ -107,12 +136,23 @@ class DiaryCardTypography {
     );
   }
 
+  static DiaryCardTitleWeight? _optionalWeight(Object? raw) {
+    for (final weight in DiaryCardTitleWeight.values) {
+      if (weight.name == raw) return weight;
+    }
+    return null;
+  }
+
   Map<String, Object> _toJson() {
     const d = DiaryCardTypography();
     final json = <String, Object>{};
     _put(json, 'titleScale', titleScale, d.titleScale);
     _putEnum(json, 'titleWeight', titleWeight, d.titleWeight);
     _put(json, 'previewScale', previewScale, d.previewScale);
+    if (previewWeight != null) json['previewWeight'] = previewWeight!.name;
+    if (dateScale != null) json['dateScale'] = dateScale!;
+    _putEnum(json, 'dateWeight', dateWeight, d.dateWeight);
+    if (metaWeight != null) json['metaWeight'] = metaWeight!.name;
     _putEnum(json, 'lineHeight', lineHeight, d.lineHeight);
     _put(json, 'metaScale', metaScale, d.metaScale);
     _putEnum(json, 'textAlign', textAlign, d.textAlign);
@@ -128,6 +168,10 @@ class DiaryCardTypography {
         other.titleScale == titleScale &&
         other.titleWeight == titleWeight &&
         other.previewScale == previewScale &&
+        other.previewWeight == previewWeight &&
+        other.dateScale == dateScale &&
+        other.dateWeight == dateWeight &&
+        other.metaWeight == metaWeight &&
         other.lineHeight == lineHeight &&
         other.metaScale == metaScale &&
         other.textAlign == textAlign &&
@@ -141,6 +185,10 @@ class DiaryCardTypography {
     titleScale,
     titleWeight,
     previewScale,
+    previewWeight,
+    dateScale,
+    dateWeight,
+    metaWeight,
     lineHeight,
     metaScale,
     textAlign,

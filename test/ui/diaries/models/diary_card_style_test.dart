@@ -40,6 +40,10 @@ const _everyField = DiaryCardStyle(
     titleScale: 1.2,
     titleWeight: DiaryCardTitleWeight.regular,
     previewScale: 0.9,
+    previewWeight: DiaryCardTitleWeight.bold,
+    dateScale: 0.95,
+    dateWeight: DiaryCardTitleWeight.medium,
+    metaWeight: DiaryCardTitleWeight.medium,
     lineHeight: DiaryCardLineHeight.compact,
     metaScale: 1.1,
     textAlign: DiaryCardTextAlign.center,
@@ -83,6 +87,8 @@ const _everyField = DiaryCardStyle(
     showWeather: false,
     indicatorStyle: DiaryCardIndicatorStyle.plain,
     showLocation: true,
+    compactLocation: true,
+    footerOnlyWhenChanged: true,
     showEnergy: true,
     showWordCount: true,
     showMedia: true,
@@ -216,6 +222,32 @@ void main() {
       expect(decoded, _everyField);
       expect(decoded.surface.background.light, 0xFF123456);
       expect(decoded.surface.background.dark, 0xFF654321);
+    });
+
+    test('legacy and invalid fields preserve original appearance', () {
+      final legacy = DiaryCardStyle.decode(
+        '{"typography":{"metaScale":1.2,"dateScale":"bad",'
+        '"previewWeight":"unknown","dateWeight":"unknown","metaWeight":false},'
+        '"meta":{"showLocation":true,"compactLocation":"bad"}}',
+      );
+      expect(legacy.typography.effectiveDateScale, 1.2);
+      expect(legacy.typography.previewWeight, isNull);
+      expect(legacy.typography.metaWeight, isNull);
+      expect(legacy.typography.dateWeight, DiaryCardTitleWeight.regular);
+      expect(legacy.meta.compactLocation, isFalse);
+      expect(legacy.meta.footerOnlyWhenChanged, isFalse);
+      expect(legacy.meta.locationLabel('A · B · C'), 'A · B · C');
+    });
+
+    test('compact location shortens displayed segmented addresses', () {
+      const meta = DiaryCardMetaStyle(
+        showLocation: true,
+        compactLocation: true,
+      );
+      expect(meta.locationLabel('A · B · C'), 'A · B');
+      expect(meta.locationLabel('Home'), 'Home');
+      expect(meta.locationLabel(null), isNull);
+      expect(meta.copyWith(showLocation: false).locationLabel('A'), isNull);
     });
 
     test('encodes only fields that differ from their defaults', () {

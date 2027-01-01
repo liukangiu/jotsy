@@ -4070,6 +4070,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryCardStyleTitleWeight => 'Насыщенность заголовка';
 
   @override
+  String get diaryCardStylePreviewWeight => 'Насыщенность текста';
+
+  @override
+  String get diaryCardStyleDateSize => 'Размер даты';
+
+  @override
+  String get diaryCardStyleDateWeight => 'Насыщенность даты';
+
+  @override
+  String get diaryCardStyleMetaWeight => 'Насыщенность доп. текста';
+
+  @override
+  String get diaryCardStyleLocationCompact => 'Кратко';
+
+  @override
+  String get diaryCardStyleLocationFull => 'Полностью';
+
+  @override
+  String get diaryCardStyleFooterOnlyWhenChanged =>
+      'Показывать время только после правки';
+
+  @override
   String get diaryCardStyleWeightRegular => 'Обычная';
 
   @override
@@ -4272,7 +4294,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryCardStyleSampleTag3 => 'Чтение';
 
   @override
-  String get diaryCardStyleSampleLocation => 'Набережная у моря';
+  String get diaryCardStyleSampleLocation =>
+      'Циндао · район Шинань · Набережная у моря';
 
   @override
   String get diaryCardStyleSampleNotebook => 'Путевой дневник';

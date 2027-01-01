@@ -149,6 +149,16 @@ class DiaryCardStyleDateTab extends StatelessWidget {
                 ],
               ),
             ),
+            SettingsSwitchTile(
+              title: l10n.diaryCardStyleFooterOnlyWhenChanged,
+              value: meta.footerOnlyWhenChanged,
+              onChanged: meta.footerTime == DiaryCardFooterTime.relativeUpdated ||
+                      meta.footerTime == DiaryCardFooterTime.absoluteUpdated
+                  ? (bool v) => commitMeta(
+                      meta.copyWith(footerOnlyWhenChanged: v),
+                    )
+                  : null,
+            ),
           ],
         ),
       ],

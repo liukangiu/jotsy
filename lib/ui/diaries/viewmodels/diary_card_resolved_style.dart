@@ -45,11 +45,14 @@ class DiaryCardResolvedStyle {
     final typography = style.typography;
     final metaScale = typography.metaScale;
     final diaryFont = AppFonts.of(theme).diary;
-    final titleWeight = switch (typography.titleWeight) {
+    FontWeight? weight(DiaryCardTitleWeight? value) => switch (value) {
       DiaryCardTitleWeight.regular => FontWeight.w400,
       DiaryCardTitleWeight.medium => FontWeight.w500,
       DiaryCardTitleWeight.bold => FontWeight.w700,
+      null => null,
     };
+    final titleWeight = weight(typography.titleWeight);
+    final dateScale = typography.effectiveDateScale;
     final lineHeightDelta = switch (typography.lineHeight) {
       DiaryCardLineHeight.compact => -0.12,
       DiaryCardLineHeight.standard => 0.0,
@@ -62,7 +65,7 @@ class DiaryCardResolvedStyle {
       1.0,
       math.max(
         typography.titleScale,
-        math.max(typography.previewScale, typography.metaScale),
+        math.max(typography.previewScale, math.max(metaScale, dateScale)),
       ),
     );
     final effectiveTextScale = math.max(1.0, textScale) * cardFontScale;
@@ -80,8 +83,8 @@ class DiaryCardResolvedStyle {
     );
     if (compact) {
       eyebrowStyle = textTheme.labelSmall?.copyWith(
-        fontSize: 12 * metaScale,
-        fontWeight: FontWeight.w400,
+        fontSize: 12 * dateScale,
+        fontWeight: weight(typography.dateWeight),
         letterSpacing: 0.1,
       );
       titleStyle = textTheme.titleMedium?.copyWith(
@@ -98,13 +101,17 @@ class DiaryCardResolvedStyle {
           12,
           typography.previewScale,
         ),
+        fontWeight: weight(typography.previewWeight),
         height: 1.36 + lineHeightDelta + previewHeightBonus,
       );
-      footerStyle = textTheme.bodySmall?.copyWith(fontSize: 11 * metaScale);
+      footerStyle = textTheme.bodySmall?.copyWith(
+        fontSize: 11 * metaScale,
+        fontWeight: weight(typography.metaWeight),
+      );
     } else {
       eyebrowStyle = textTheme.labelMedium?.copyWith(
-        fontSize: 13 * metaScale,
-        fontWeight: FontWeight.w400,
+        fontSize: 13 * dateScale,
+        fontWeight: weight(typography.dateWeight),
         letterSpacing: 0.15,
       );
       titleStyle = textTheme.titleLarge?.copyWith(
@@ -121,9 +128,13 @@ class DiaryCardResolvedStyle {
           14,
           typography.previewScale,
         ),
+        fontWeight: weight(typography.previewWeight),
         height: 1.42 + lineHeightDelta + previewHeightBonus,
       );
-      footerStyle = textTheme.bodySmall?.copyWith(fontSize: 11.5 * metaScale);
+      footerStyle = textTheme.bodySmall?.copyWith(
+        fontSize: 11.5 * metaScale,
+        fontWeight: weight(typography.metaWeight),
+      );
     }
 
     final gapScale = math.min(effectiveTextScale, 1.5);

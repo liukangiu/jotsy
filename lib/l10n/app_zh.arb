@@ -5092,6 +5092,34 @@
   "@diaryCardStyleTitleWeight": {
     "description": "日记卡片样式设置页：标题笔画粗细。"
   },
+  "diaryCardStylePreviewWeight": "摘要字重",
+  "@diaryCardStylePreviewWeight": {
+    "description": "Diary card style settings: excerpt font weight."
+  },
+  "diaryCardStyleDateSize": "日期字号",
+  "@diaryCardStyleDateSize": {
+    "description": "Diary card style settings: date size scale."
+  },
+  "diaryCardStyleDateWeight": "日期字重",
+  "@diaryCardStyleDateWeight": {
+    "description": "Diary card style settings: date font weight."
+  },
+  "diaryCardStyleMetaWeight": "辅助文字字重",
+  "@diaryCardStyleMetaWeight": {
+    "description": "Diary card style settings: footer font weight."
+  },
+  "diaryCardStyleLocationCompact": "简略",
+  "@diaryCardStyleLocationCompact": {
+    "description": "Diary card style settings: compact location label."
+  },
+  "diaryCardStyleLocationFull": "完整",
+  "@diaryCardStyleLocationFull": {
+    "description": "Diary card style settings: full location label."
+  },
+  "diaryCardStyleFooterOnlyWhenChanged": "仅修改后显示更新时间",
+  "@diaryCardStyleFooterOnlyWhenChanged": {
+    "description": "Diary card style settings: hide update time when not edited."
+  },
   "diaryCardStyleWeightRegular": "常规",
   "@diaryCardStyleWeightRegular": {
     "description": "日记卡片样式设置页：常规字重。"
@@ -5348,7 +5376,7 @@
   "@diaryCardStyleSampleTag3": {
     "description": "日记卡片样式设置页：预览示例标签。"
   },
-  "diaryCardStyleSampleLocation": "海边栈道",
+  "diaryCardStyleSampleLocation": "青岛市 · 市南区 · 海边栈道",
   "@diaryCardStyleSampleLocation": {
     "description": "日记卡片样式设置页：预览示例日记的地点。"
   },

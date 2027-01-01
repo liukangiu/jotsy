@@ -15,6 +15,8 @@ class DiaryCardMetaStyle {
     this.showWeather = true,
     this.indicatorStyle = DiaryCardIndicatorStyle.stamp,
     this.showLocation = false,
+    this.compactLocation = false,
+    this.footerOnlyWhenChanged = false,
     this.showEnergy = false,
     this.showWordCount = false,
     this.showMedia = false,
@@ -36,6 +38,15 @@ class DiaryCardMetaStyle {
   final bool showWeather;
   final DiaryCardIndicatorStyle indicatorStyle;
   final bool showLocation;
+  final bool compactLocation;
+  final bool footerOnlyWhenChanged;
+
+  /// 只缩短已有分段地址，不从 GPS 重建地址，也不修改存档。
+  String? locationLabel(String? location) {
+    if (!showLocation || location == null) return null;
+    if (!compactLocation) return location;
+    return location.split(' · ').take(2).join(' · ');
+  }
   final bool showEnergy;
   final bool showWordCount;
 
@@ -62,6 +73,8 @@ class DiaryCardMetaStyle {
     bool? showWeather,
     DiaryCardIndicatorStyle? indicatorStyle,
     bool? showLocation,
+    bool? compactLocation,
+    bool? footerOnlyWhenChanged,
     bool? showEnergy,
     bool? showWordCount,
     bool? showMedia,
@@ -78,6 +91,9 @@ class DiaryCardMetaStyle {
       showWeather: showWeather ?? this.showWeather,
       indicatorStyle: indicatorStyle ?? this.indicatorStyle,
       showLocation: showLocation ?? this.showLocation,
+      compactLocation: compactLocation ?? this.compactLocation,
+      footerOnlyWhenChanged:
+          footerOnlyWhenChanged ?? this.footerOnlyWhenChanged,
       showEnergy: showEnergy ?? this.showEnergy,
       showWordCount: showWordCount ?? this.showWordCount,
       showMedia: showMedia ?? this.showMedia,
@@ -118,6 +134,11 @@ class DiaryCardMetaStyle {
         d.indicatorStyle,
       ),
       showLocation: _bool(json['showLocation'], d.showLocation),
+      compactLocation: _bool(json['compactLocation'], d.compactLocation),
+      footerOnlyWhenChanged: _bool(
+        json['footerOnlyWhenChanged'],
+        d.footerOnlyWhenChanged,
+      ),
       showEnergy: _bool(json['showEnergy'], d.showEnergy),
       showWordCount: _bool(json['showWordCount'], d.showWordCount),
       showMedia: _bool(json['showMedia'], d.showMedia),
@@ -138,6 +159,13 @@ class DiaryCardMetaStyle {
     _put(json, 'showWeather', showWeather, d.showWeather);
     _putEnum(json, 'indicatorStyle', indicatorStyle, d.indicatorStyle);
     _put(json, 'showLocation', showLocation, d.showLocation);
+    _put(json, 'compactLocation', compactLocation, d.compactLocation);
+    _put(
+      json,
+      'footerOnlyWhenChanged',
+      footerOnlyWhenChanged,
+      d.footerOnlyWhenChanged,
+    );
     _put(json, 'showEnergy', showEnergy, d.showEnergy);
     _put(json, 'showWordCount', showWordCount, d.showWordCount);
     _put(json, 'showMedia', showMedia, d.showMedia);
@@ -158,6 +186,8 @@ class DiaryCardMetaStyle {
         other.showWeather == showWeather &&
         other.indicatorStyle == indicatorStyle &&
         other.showLocation == showLocation &&
+        other.compactLocation == compactLocation &&
+        other.footerOnlyWhenChanged == footerOnlyWhenChanged &&
         other.showEnergy == showEnergy &&
         other.showWordCount == showWordCount &&
         other.showMedia == showMedia &&
@@ -176,6 +206,8 @@ class DiaryCardMetaStyle {
     showWeather,
     indicatorStyle,
     showLocation,
+    compactLocation,
+    footerOnlyWhenChanged,
     showEnergy,
     showWordCount,
     showMedia,
