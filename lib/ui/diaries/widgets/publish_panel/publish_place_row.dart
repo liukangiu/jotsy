@@ -54,8 +54,10 @@ class PublishPlaceRow extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final parts = PlaceLabelParts.of(place.label);
     final region = place.uses == 0
-        ? [parts.region, place.addressComponent?['poiAddress']]
-            .whereType<String>().join(' · ')
+        ? [
+            parts.region,
+            place.addressComponent?['poiAddress'],
+          ].whereType<String>().join(' · ')
         : parts.region;
     // 未选中的底色与标签行同口径：玻璃面板上为半透明凹槽色。
     final idle = OnGlass.of(context)
@@ -123,30 +125,31 @@ class PublishPlaceRow extends StatelessWidget {
                       ),
                     ),
                     if (place.uses > 0) const SizedBox(width: 12),
-                    if (place.uses > 0) Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          l10n.placeHistoryUseCount(place.uses),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: muted,
-                            fontWeight: FontWeight.w600,
+                    if (place.uses > 0)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            l10n.placeHistoryUseCount(place.uses),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: muted,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          RelativeTimeFormatter.formatUpdatedAt(
-                            updatedAt: place.lastUsedAt,
-                            now: now,
-                            l10n: l10n,
+                          const SizedBox(height: 2),
+                          Text(
+                            RelativeTimeFormatter.formatUpdatedAt(
+                              updatedAt: place.lastUsedAt,
+                              now: now,
+                              l10n: l10n,
+                            ),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: muted.withValues(alpha: 0.85),
+                            ),
                           ),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: muted.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                   ],
                 ),
               ),

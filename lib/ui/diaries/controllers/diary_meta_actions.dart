@@ -163,7 +163,9 @@ class DiaryMetaActions {
       }
       final result = await service.resolveCurrentLocation();
       if (!context.mounted) return;
-      nearbyPlaces.value = result.nearbyPlaces.map(_poiUsage).toList(growable: false);
+      nearbyPlaces.value = result.nearbyPlaces
+          .map(_poiUsage)
+          .toList(growable: false);
       draft.applyResolvedLocation(result);
       located = true;
     } on LocationResolveException catch (error) {
@@ -188,7 +190,10 @@ class DiaryMetaActions {
   }
 
   DiaryPlaceUsage _poiUsage(ResolvedLocation result) => DiaryPlaceUsage(
-    label: DiaryLocationLabel.format(result.addressComponent, DiaryLocationPrecision.poi)!,
+    label: DiaryLocationLabel.format(
+      result.addressComponent,
+      DiaryLocationPrecision.poi,
+    )!,
     uses: 0,
     lastUsedAt: DateTime.now(),
     precision: DiaryLocationPrecision.poi.name,
@@ -217,7 +222,11 @@ class DiaryMetaActions {
   Future<void> selectPlace(BuildContext context, DiaryPlaceUsage place) async {
     if (locating.value) return;
     if (!nearbyPlaces.value.contains(place)) nearbyPlaces.value = const [];
-    if (place.uses == 0) unawaited(DiaryLocationPreference.remember(_ref, DiaryLocationPrecision.poi));
+    if (place.uses == 0) {
+      unawaited(
+        DiaryLocationPreference.remember(_ref, DiaryLocationPrecision.poi),
+      );
+    }
     draft.applyPlace(place);
     if (place.hasCoordinates &&
         autoWeatherAfterLocate &&

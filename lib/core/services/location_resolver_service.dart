@@ -39,10 +39,10 @@ class LocationResolverService {
     if (key.isEmpty || keyword.trim().isEmpty) {
       return Future.value(const <ResolvedLocation>[]);
     }
-    return _AmapReverseGeocoder(key, webApiSecret.trim()).search(
-      keyword.trim(),
-      city: city,
-    );
+    return _AmapReverseGeocoder(
+      key,
+      webApiSecret.trim(),
+    ).search(keyword.trim(), city: city);
   }
 
   Future<ResolvedLocation> resolveCurrentLocation() async {

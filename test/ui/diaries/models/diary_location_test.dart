@@ -7,10 +7,21 @@ import 'package:node_diary/ui/diaries/models/publish_metadata_composer.dart';
 
 void main() {
   test('地点名称优先并在缺失时退回门牌号', () {
-    final address = <String, Object?>{'city': '合肥市', 'district': '肥西县', 'poiName': '堰湖山庄', 'streetNumber': {'street': '玉兰大道', 'number': '40号'}};
-    expect(DiaryLocationLabel.format(address, DiaryLocationPrecision.poi), '合肥市 · 肥西县 · 堰湖山庄');
+    final address = <String, Object?>{
+      'city': '合肥市',
+      'district': '肥西县',
+      'poiName': '堰湖山庄',
+      'streetNumber': {'street': '玉兰大道', 'number': '40号'},
+    };
+    expect(
+      DiaryLocationLabel.format(address, DiaryLocationPrecision.poi),
+      '合肥市 · 肥西县 · 堰湖山庄',
+    );
     address.remove('poiName');
-    expect(DiaryLocationLabel.format(address, DiaryLocationPrecision.poi), '合肥市 · 肥西县 · 玉兰大道40号');
+    expect(
+      DiaryLocationLabel.format(address, DiaryLocationPrecision.poi),
+      '合肥市 · 肥西县 · 玉兰大道40号',
+    );
   });
   const components = <String, Object?>{
     'province': '北京市',

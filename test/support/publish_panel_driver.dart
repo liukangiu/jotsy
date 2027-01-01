@@ -199,7 +199,9 @@ Widget publishPanelHost({
     overrides: [
       tagListProvider.overrideWith((ref) => Stream.value(tags)),
       diaryPlaceHistoryProvider.overrideWith((ref) => Stream.value(places)),
-      locationResolverServiceProvider.overrideWith((ref) async => locationService),
+      locationResolverServiceProvider.overrideWith(
+        (ref) async => locationService,
+      ),
       tagPickerSortProvider.overrideWith(
         () => _MemoryTagPickerSort(tagPickerSort),
       ),

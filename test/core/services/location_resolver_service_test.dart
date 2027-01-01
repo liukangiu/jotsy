@@ -85,7 +85,10 @@ void main() {
     ];
     final result = await service.resolveCurrentLocation();
     expect(result.addressComponent['poiName'], '小区');
-    expect(result.nearbyPlaces.map((p) => p.addressComponent['poiName']), ['小区', '小区西门']);
+    expect(result.nearbyPlaces.map((p) => p.addressComponent['poiName']), [
+      '小区',
+      '小区西门',
+    ]);
     expect(result.nearbyPlaces.first.latitude, result.latitude);
     expect(harness.requests.last.queryParameters['extensions'], 'all');
   });
@@ -94,7 +97,12 @@ void main() {
     harness.responses['/v3/place/text'] = {
       'status': '1',
       'pois': [
-        {'name': '测试公园', 'cityname': '上海市', 'adname': '浦东新区', 'location': '121.478223,31.228458'},
+        {
+          'name': '测试公园',
+          'cityname': '上海市',
+          'adname': '浦东新区',
+          'location': '121.478223,31.228458',
+        },
         {'name': '非法地点', 'location': '999,999'},
       ],
     };
