@@ -312,12 +312,16 @@ class _HomeBarStylePreviewState extends ConsumerState<HomeBarStylePreview>
             Positioned(
               right: _fabEnd,
               bottom: barExtent + _fabGap,
-              child: FloatingActionButton.extended(
+              child: FloatingActionButton(
                 // 不参与 Hero：首页的新建按钮就在下层路由里。
                 heroTag: null,
                 onPressed: () {},
-                icon: const FaIcon(FontAwesomeIcons.plus, size: 20),
-                label: Text(l10n.commonNew),
+                shape: const CircleBorder(),
+                tooltip: l10n.commonNew,
+                child: const FaIcon(
+                  FontAwesomeIcons.plus,
+                  size: HomeInlineCreateButton.iconSize,
+                ),
               ),
             ),
           bottomBar,
