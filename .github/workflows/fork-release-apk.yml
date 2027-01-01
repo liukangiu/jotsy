@@ -1,0 +1,101 @@
+# Personal fork release only. Upstream release/CI workflows are unchanged.
+name: Fork Release APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fork-release-apk
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Build signed arm64 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Flutter and Java
+        uses: ./.github/actions/setup-flutter
+        with:
+          java: 'true'
+      - name: Restore permanent signing key
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_STORE_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing repository secret $name"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/fork-release.jks
+          {
+            printf 'storePassword=%s\n' "$ANDROID_STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'storeFile=fork-release.jks\n'
+          } > android/key.properties
+      - name: Build signed arm64 release APK
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+      - name: Verify APK and prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          test -s "$apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
+          test -n "$apksigner"
+          report="$("$apksigner" verify --verbose --print-certs --min-sdk-version 23 "$apk")"
+          for scheme in 'v1 scheme (JAR signing)' 'v2 scheme (APK Signature Scheme v2)' 'v3 scheme (APK Signature Scheme v3)'; do
+            grep -Fqx "Verified using ${scheme}: true" <<< "$report"
+          done
+          grep -Fqi 'Signer #1 certificate SHA-256 digest: 7d900144e18ccee3b59e71205b8ff45f26400cfa377f1840dd4e28b6363cd8f9' <<< "$report"
+          mkdir -p fork-release
+          cp "$apk" fork-release/jotsy-arm64-v8a-release.apk
+          (cd fork-release && sha256sum -- *.apk > SHA256SUMS.txt)
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/key.properties android/fork-release.jks
+      - name: Upload verified APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fork-release-apk
+          path: fork-release/
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    name: Publish APK to GitHub Releases
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download verified APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fork-release-apk
+          path: fork-release
+      - name: Publish personal fork release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd fork-release && sha256sum -c SHA256SUMS.txt)
+          version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d "\"'[:space:]")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]
+          tag="fork-v${version}-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" \
+            fork-release/jotsy-arm64-v8a-release.apk fork-release/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Jotsy Fork $version (Android ARM64)" \
+            --notes "Personal Android ARM64 build from $GITHUB_SHA. Signed with the fork's own key; not an official upstream release. Source and GPL-3.0 license are available in this repository at this tag."
