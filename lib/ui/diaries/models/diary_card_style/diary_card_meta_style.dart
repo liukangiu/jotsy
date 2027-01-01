@@ -45,7 +45,14 @@ class DiaryCardMetaStyle {
   String? locationLabel(String? location) {
     if (!showLocation || location == null) return null;
     if (!compactLocation) return location;
-    return location.split(' · ').take(2).join(' · ');
+    final parts = location
+        .split(' · ')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return location;
+    if (parts.length == 1 || parts.first == parts.last) return parts.first;
+    return '${parts.first} ${parts.last}';
   }
   final bool showEnergy;
   final bool showWordCount;

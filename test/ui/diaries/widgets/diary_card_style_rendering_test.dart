@@ -575,6 +575,64 @@ void main() {
       expect(_icon(FontAwesomeIcons.locationDot), findsOneWidget);
     });
 
+    for (final brightness in Brightness.values) {
+      for (final layout in [DiaryLayoutMode.list, DiaryLayoutMode.waterfall]) {
+        testWidgets(
+          'location wraps without truncation in $layout / $brightness',
+          (tester) async {
+            tester.view.physicalSize = const Size(360, 800);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            final tail = '非常长的地址名称' * 6;
+            final address = '示例市 · 示例区 · $tail';
+            final diaries = <DiaryWithTags>[
+              _diary(
+                text: '一二三',
+                metadata: jsonEncode({
+                  'context': {'location': address},
+                }),
+              ),
+            ];
+            const meta = DiaryCardMetaStyle(
+              footerTime: DiaryCardFooterTime.hidden,
+              showLocation: true,
+              showWordCount: true,
+            );
+            await _pump(
+              tester,
+              diaries: diaries,
+              layout: layout,
+              brightness: brightness,
+              style: DiaryCardStyle.defaults.copyWith(meta: meta),
+            );
+
+            final location = find.text(address);
+            expect(location, findsOneWidget);
+            expect(tester.widget<Text>(location).maxLines, isNull);
+            expect(tester.widget<Text>(location).softWrap, isTrue);
+            expect(
+              tester.getSize(location).height,
+              greaterThan(tester.getSize(find.text('3 字')).height),
+            );
+            expect(tester.takeException(), isNull);
+
+            await _pump(
+              tester,
+              diaries: diaries,
+              layout: layout,
+              brightness: brightness,
+              style: DiaryCardStyle.defaults.copyWith(
+                meta: meta.copyWith(compactLocation: true),
+              ),
+            );
+            expect(find.text('示例市 $tail'), findsOneWidget);
+            expect(find.text(address), findsNothing);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+
     testWidgets('tag styles change the chip decoration', (tester) async {
       Finder chipContainers() => find.byWidgetPredicate(
         (widget) =>

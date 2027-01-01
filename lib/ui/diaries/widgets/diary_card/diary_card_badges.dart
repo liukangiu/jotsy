@@ -156,7 +156,7 @@ class DiaryCardMetaIndicators extends StatelessWidget {
 }
 
 /// 底栏的附加信息（地点、精力、字数、媒体、留言数）。返回的部件放进底栏的
-/// Wrap，每项单行；地点过长时截断。[commentCount] 为 0（没有留言或留言功能
+/// Wrap，地点使用可用宽度并允许折行，其余项保持单行。[commentCount] 为 0（没有留言或留言功能
 /// 关闭）时不显示留言数。
 List<Widget> buildDiaryCardFooterExtras(
   BuildContext context, {
@@ -173,12 +173,20 @@ List<Widget> buildDiaryCardFooterExtras(
   final l10n = context.l10n;
   final iconSize = 10.5 * scale;
   final style = textStyle?.copyWith(color: color);
-  Widget item(FaIconData icon, String? text, String semantics) {
+  Widget item(
+    FaIconData icon,
+    String? text,
+    String semantics, {
+    bool multiline = false,
+  }) {
     return Semantics(
       label: semantics,
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: multiline
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: <Widget>[
           FaIcon(icon, size: iconSize, color: color),
           if (text != null) ...<Widget>[
@@ -186,8 +194,9 @@ List<Widget> buildDiaryCardFooterExtras(
             Flexible(
               child: Text(
                 text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: multiline ? null : 1,
+                softWrap: multiline ? true : null,
+                overflow: multiline ? TextOverflow.clip : TextOverflow.ellipsis,
                 style: style,
               ),
             ),
@@ -200,13 +209,11 @@ List<Widget> buildDiaryCardFooterExtras(
   final items = <Widget>[];
   if (meta.showLocation && location != null) {
     items.add(
-      ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 132 * scale),
-        child: item(
-          FontAwesomeIcons.locationDot,
-          location,
-          l10n.diaryCardLocation(location),
-        ),
+      item(
+        FontAwesomeIcons.locationDot,
+        location,
+        l10n.diaryCardLocation(location),
+        multiline: true,
       ),
     );
   }

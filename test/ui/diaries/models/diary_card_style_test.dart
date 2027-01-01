@@ -244,7 +244,14 @@ void main() {
         showLocation: true,
         compactLocation: true,
       );
-      expect(meta.locationLabel('A · B · C'), 'A · B');
+      expect(meta.locationLabel('A · B · C'), 'A C');
+      expect(meta.locationLabel('A · B'), 'A B');
+      expect(meta.locationLabel('A · B · C · D'), 'A D');
+      expect(meta.locationLabel('A · B · A'), 'A');
+      expect(
+        meta.copyWith(compactLocation: false).locationLabel('A · B · C'),
+        'A · B · C',
+      );
       expect(meta.locationLabel('Home'), 'Home');
       expect(meta.locationLabel(null), isNull);
       expect(meta.copyWith(showLocation: false).locationLabel('A'), isNull);
