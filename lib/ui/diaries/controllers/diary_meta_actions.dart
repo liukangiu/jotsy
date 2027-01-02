@@ -141,50 +141,95 @@ class DiaryMetaActions {
     draft.setPrecision(precision);
   }
 
-  /// 平台支持且用户开启“自动获取地点与天气”时，才允许在定位或选用带坐标的
-  /// 历史地点后静默请求实时天气。
+  /// 平台支持且用户开启“自动获取地点与天气”时，才允许发表前补全，或在
+  /// 定位、选用带坐标的历史地点后静默请求实时天气。
   bool get _allowsAutoWeather =>
       AppPlatform.supportsAutoLocation &&
       _ref.read(diaryCreatePrefsProvider).autoLocation;
 
+  /// 发表前只补空字段；两个新建入口共用，旧日记不走这里。
+  /// 定位、天气共用一个等待上限，超时或失败仍照常发表。
+  Future<void> fillMissingContextForPublish(BuildContext context) async {
+    try {
+      if (_disposed || !context.mounted || !_allowsAutoWeather) return;
+      final deadline = DateTime.now().add(const Duration(seconds: 15));
+      if (draft.value.location == null) {
+        await resolveLocation(context, publishDeadline: deadline);
+      }
+      if (_disposed || !context.mounted || !_allowsAutoWeather) return;
+      if (draft.value.location != null &&
+          draft.value.weather == null &&
+          draft.value.hasCoordinates &&
+          DateTime.now().isBefore(deadline)) {
+        await resolveWeather(context, silent: true, publishDeadline: deadline);
+      }
+    } catch (error) {
+      // 元数据补全只是尽力而为，不得让日记发表失败。
+      debugPrint('Publish context unavailable: $error');
+    }
+  }
+
+  static Future<T> _withinPublishDeadline<T>(
+    Future<T> future,
+    DateTime? deadline,
+  ) => deadline == null
+      ? future
+      : future.timeout(deadline.difference(DateTime.now()));
+
   /// 自动定位并逆地理解析，按当前层级回填地点。
-  Future<void> resolveLocation(BuildContext context) async {
-    if (locating.value) return;
+  /// 发表前的自动补全有总超时，且失败不打断发表；手动定位行为不变。
+  Future<void> resolveLocation(
+    BuildContext context, {
+    DateTime? publishDeadline,
+  }) async {
+    if (_disposed || locating.value) return;
+    final automatic = publishDeadline != null;
+    if (automatic && draft.value.location != null) return;
     _setFlag(locating, true);
     var located = false;
     try {
-      final service = await _ref.read(locationResolverServiceProvider.future);
-      if (!context.mounted) return;
+      final service = await _withinPublishDeadline(
+        _ref.read(locationResolverServiceProvider.future),
+        publishDeadline,
+      );
+      if (_disposed || !context.mounted) return;
       if (service == null) {
         throw LocationResolveException(
           type: LocationResolveErrorType.missingApiKey,
           message: context.l10n.autoT0204,
         );
       }
-      final result = await service.resolveCurrentLocation();
-      if (!context.mounted) return;
+      final result = await _withinPublishDeadline(
+        service.resolveCurrentLocation(),
+        publishDeadline,
+      );
+      if (_disposed || !context.mounted) return;
+      if (automatic && draft.value.location != null) return;
       nearbyPlaces.value = result.nearbyPlaces
           .map(_poiUsage)
           .toList(growable: false);
       draft.applyResolvedLocation(result);
       located = true;
     } on LocationResolveException catch (error) {
-      if (context.mounted) {
+      if (automatic) debugPrint('Publish location failed: ${error.type}');
+      if (!automatic && context.mounted) {
         _hint(context, locationResolveHint(context.l10n, error.type));
       }
     } catch (error) {
       debugPrint('Location failed: $error');
-      if (context.mounted) {
+      if (!automatic && context.mounted) {
         _hint(context, context.l10n.locationUnavailable);
       }
     } finally {
       _setFlag(locating, false);
     }
     if (located &&
+        !_disposed &&
+        !automatic &&
+        context.mounted &&
         autoWeatherAfterLocate &&
         _allowsAutoWeather &&
-        draft.value.weather == null &&
-        context.mounted) {
+        draft.value.weather == null) {
       await resolveWeather(context, silent: true);
     }
   }
@@ -242,8 +287,10 @@ class DiaryMetaActions {
   Future<void> resolveWeather(
     BuildContext context, {
     bool silent = false,
+    DateTime? publishDeadline,
   }) async {
-    if (weatherLoading.value) return;
+    if (_disposed || weatherLoading.value) return;
+    if (publishDeadline != null && draft.value.weather != null) return;
     final latitude = draft.value.locationLatitude;
     final longitude = draft.value.locationLongitude;
     if (latitude == null || longitude == null) {
@@ -253,21 +300,37 @@ class DiaryMetaActions {
 
     _setFlag(weatherLoading, true);
     try {
-      final service = await _ref.read(weatherServiceProvider.future);
-      if (!context.mounted) return;
+      final service = await _withinPublishDeadline(
+        _ref.read(weatherServiceProvider.future),
+        publishDeadline,
+      );
+      if (_disposed || !context.mounted) return;
       if (service == null) {
         throw QWeatherException(
           type: QWeatherErrorType.missingConfig,
           message: context.l10n.autoT0205,
         );
       }
-      final settings = await _ref.read(settingsServiceProvider.future);
-      final weather = await service.fetchNow(
-        latitude: latitude,
-        longitude: longitude,
-        languageCode: settings.appLocaleCode,
+      final settings = await _withinPublishDeadline(
+        _ref.read(settingsServiceProvider.future),
+        publishDeadline,
       );
-      if (!context.mounted) return;
+      if (_disposed || !context.mounted) return;
+      final weather = await _withinPublishDeadline(
+        service.fetchNow(
+          latitude: latitude,
+          longitude: longitude,
+          languageCode: settings.appLocaleCode,
+        ),
+        publishDeadline,
+      );
+      if (_disposed || !context.mounted) return;
+      if (publishDeadline != null &&
+          (draft.value.weather != null ||
+              draft.value.locationLatitude != latitude ||
+              draft.value.locationLongitude != longitude)) {
+        return;
+      }
       draft.applyWeather(weather);
     } on QWeatherException catch (error) {
       debugPrint('Weather fetch failed: ${error.message}');

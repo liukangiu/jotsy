@@ -187,6 +187,7 @@ import 'package:node_diary/ui/notebooks/controllers/notebook_navigation.dart';
 import 'package:node_diary/ui/notebooks/providers/notebook_providers.dart';
 import 'package:node_diary/ui/notebooks/viewmodels/notebook_view.dart';
 import 'package:node_diary/ui/widgets/action_loading_overlay.dart';
+import 'package:node_diary/ui/widgets/delayed_loading_gate.dart';
 import 'package:node_diary/ui/widgets/floating_top_bar/floating_action_island.dart';
 import 'package:node_diary/ui/widgets/floating_top_bar/floating_island.dart';
 import 'package:node_diary/ui/widgets/floating_top_bar/floating_top_bar.dart';
@@ -1911,6 +1912,14 @@ class _EditDiaryPageState extends ConsumerState<EditDiaryPage>
                       DiaryMediaImportOverlay(
                         copying: _mediaImportController.isCopying,
                       ),
+                      if (_isCreateEntry)
+                        Positioned.fill(
+                          child: ActionLoadingOverlay(
+                            visible: _saving,
+                            label: context.l10n.autoT0176,
+                            revealDelay: DelayedLoadingGate.defaultDelay,
+                          ),
+                        ),
                       // 阅读式版式里分享与导出时的加载遮罩（与预览页相同）。
                       if (reading != null)
                         Positioned.fill(

@@ -179,6 +179,8 @@ class _PublishDiaryPageState extends ConsumerState<PublishDiaryPage>
     if (!mounted) return;
     final l10n = context.l10n;
     final onPublished = widget.onPublished;
+    await _metaActions.fillMissingContextForPublish(context);
+    if (!mounted) return;
     // 解封时间已过的胶囊（恢复的旧草稿、跨过零点的日历预设）写进去就会立即
     // 解封：去掉它按普通日记发表并在提示里说明，之后仍可在面板里重设定时锁。
     final capsuleExpired =
@@ -546,10 +548,12 @@ class _PublishDiaryPageState extends ConsumerState<PublishDiaryPage>
                       ),
                     ),
                     AiActivityOverlay(activities: _aiActivities, topOffset: 8),
-                    // 写库通常几十毫秒完成：遮罩立即拦截点击，超过 300ms 才淡入显示。
+                    // 自动补全和写库期间拦截点击，超过 300ms 才淡入显示。
                     Positioned.fill(
                       child: ActionLoadingOverlay(
-                        visible: _publisher.phase.value == PublishPhase.saving,
+                        visible:
+                            _publisher.phase.value == PublishPhase.idle ||
+                            _publisher.phase.value == PublishPhase.saving,
                         label: context.l10n.autoT0176,
                         revealDelay: DelayedLoadingGate.defaultDelay,
                       ),

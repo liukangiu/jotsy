@@ -48,9 +48,11 @@ extension EditDiaryCreateLeaveFlow on EditDiaryController {
     try {
       final String diaryId;
       try {
+        await _state._metaActions.fillMissingContextForPublish(context);
+        if (!_state.mounted) return;
         diaryId = await publishNewDiaryDirectly(
           database: _state._database,
-          draft: draft,
+          draft: _state._meta.value.applyTo(draft),
           timeCapsulesEnabled: features.timeCapsules,
           notebooksEnabled: features.notebooks,
           dayBoundary: _state.ref.read(diaryDayBoundaryProvider),
