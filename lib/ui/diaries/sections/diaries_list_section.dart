@@ -566,25 +566,46 @@ class DiariesListSection extends StatelessWidget {
           title = '${key.year}年$title';
         }
         final stats = counts[key] ?? (0, 0);
+        final textTheme = Theme.of(context).textTheme;
         children.add(Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  constraints: const BoxConstraints(minHeight: 28),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest,
+                    color: Color.lerp(
+                      colors.surfaceContainerHighest,
+                      colors.surface,
+                      0.35,
+                    ),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(title, style: Theme.of(context).textTheme.labelLarge),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      title,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
                 ),
               ),
               if (style.groupStats) ...[
                 const SizedBox(width: 8),
-                Text('${stats.$1} 篇 · ${stats.$2} 字',
-                  style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  '${stats.$1} 篇 · ${stats.$2} 字',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
               ],
             ],
           ),
