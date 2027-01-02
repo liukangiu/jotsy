@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../viewmodels/diary_timeline_post_content.dart';
+import '../diary_timeline/timeline_media_widgets.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/theme/expressive_motion.dart';
@@ -220,6 +222,48 @@ class DiaryCard extends StatefulWidget {
           null;
     }
 
+    // 未解封的日记不解析或展示录音。播放器放在卡片墨水点击层之外，
+    // 避免播放与波形拖动触发打开日记。
+    Widget withAudio(Widget body) {
+      if (isLockedCapsule || resolved.compact || !resolved.modeStyle.showAudio ||
+          viewData.media.audioCount == 0) {
+        return body;
+      }
+      final audios = DiaryTimelinePostContent.of(entry).audios;
+      if (audios.isEmpty) return body;
+      final player = TimelineAudioSection(
+        key: ValueKey(Object.hash(entry.diaryId, entry.content)),
+        audios: audios,
+        mediaPlay: !isSelectionMode,
+        onFallbackOpenDiary: () {
+          final latest = state.widget;
+          if (isSelectionMode) {
+            latest.onToggleSelection(diaryId, false);
+          } else {
+            latest.onOpenEditor(latest.diary, null, null);
+          }
+        },
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          body,
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              resolved.paddingH, 0, resolved.paddingH, resolved.paddingV,
+            ),
+            child: isSelectionMode
+                ? GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => state.widget.onToggleSelection(diaryId, false),
+                    child: IgnorePointer(child: player),
+                  )
+                : player,
+          ),
+        ],
+      );
+    }
+
     final accentBar = style.surface.accentBar;
     final accentBarColor = appearance.accentBarColor;
     final card = DiarySelectionSurface(
@@ -229,7 +273,7 @@ class DiaryCard extends StatefulWidget {
       spec: appearance.surface,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: Stack(
+        child: withAudio(Stack(
           children: <Widget>[
             content,
             if (accentBarColor != null && accentBar == DiaryCardAccentBar.start)
@@ -320,7 +364,7 @@ class DiaryCard extends StatefulWidget {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
     if (!enableCoverHero) {

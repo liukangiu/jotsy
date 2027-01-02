@@ -85,6 +85,12 @@ DiaryCardModeStyle _modeFromJson(Object? raw, DiaryCardMode mode) {
       d.metaPosition,
     ),
     columns: _int(json['columns'], d.columns, DiaryCardStyleLimits.columns),
+    dateGroup: _enumByName(DiaryListDateGroup.values, json['dateGroup'], d.dateGroup),
+    monthCard: _enumByName(TimelineMonthCardStyle.values, json['monthCard'], d.monthCard),
+    groupWeekday: _bool(json['groupWeekday'], d.groupWeekday),
+    groupStats: _bool(json['groupStats'], d.groupStats),
+    swipeArchive: _bool(json['swipeArchive'], d.swipeArchive),
+    showAudio: _bool(json['showAudio'], d.showAudio),
   );
 }
 
@@ -109,5 +115,11 @@ Map<String, Object> _modeToJson(DiaryCardModeStyle s, DiaryCardMode mode) {
   _put(json, 'previewMaxLines', s.previewMaxLines, d.previewMaxLines);
   _putEnum(json, 'metaPosition', s.metaPosition, d.metaPosition);
   _put(json, 'columns', s.columns, d.columns);
+  _putEnum(json, 'dateGroup', s.dateGroup, d.dateGroup);
+  _putEnum(json, 'monthCard', s.monthCard, d.monthCard);
+  _put(json, 'groupWeekday', s.groupWeekday, d.groupWeekday);
+  _put(json, 'groupStats', s.groupStats, d.groupStats);
+  _put(json, 'swipeArchive', s.swipeArchive, d.swipeArchive);
+  _put(json, 'showAudio', s.showAudio, d.showAudio);
   return json;
 }

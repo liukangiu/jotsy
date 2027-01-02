@@ -54,7 +54,9 @@ enum DiaryCardPinnedBadge { standard, iconOnly, hidden }
 enum DiaryCardCoverFallback { none, dateBlock, moodTile }
 
 /// 眉线日期格式。[eyebrow] 即改版前的“10月5日 · 周一”。
-enum DiaryCardDateFormat { eyebrow, full, numeric, relative }
+enum DiaryCardDateFormat { eyebrow, full, numeric, relative, weekdayTime, timeOnly }
+
+enum DiaryListDateGroup { none, day, week, month }
 
 enum DiaryCardDateSource { created, updated }
 

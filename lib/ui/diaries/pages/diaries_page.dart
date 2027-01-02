@@ -33,6 +33,7 @@ import '../../../app/theme/app_breakpoints.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/expressive_motion.dart';
 import '../../../core/services/app_platform.dart';
+import '../../../core/services/day_start_settings.dart';
 import '../../../core/services/settings_service.dart';
 import '../../../core/services/tag_order_codec.dart';
 import '../../notebooks/controllers/notebook_lock_flow.dart';
@@ -105,6 +106,7 @@ import 'package:node_diary/ui/widgets/launch_reveal.dart';
 import '../../ai/controllers/ai_chat_return_flow.dart';
 import '../../ai/providers/ai_chat_return_provider.dart';
 import '../../calendar/providers/calendar_focus_request_provider.dart';
+import '../../calendar/providers/day_mood_providers.dart';
 import '../../home/models/home_tab.dart';
 import '../../home/providers/home_tab_request_provider.dart';
 import '../../notebooks/providers/notebook_insights_providers.dart';
@@ -694,6 +696,38 @@ class _DiariesPage extends ConsumerState<DiariesPage>
               ? DiaryCardMode.waterfall
               : DiaryCardMode.list,
         );
+        final listGrouping = _layoutMode == DiaryLayoutMode.list && !isBookOrder;
+        final listNeedsStats = listGrouping &&
+            (cardModeStyle.dateGroup != DiaryListDateGroup.none ||
+             cardModeStyle.monthCard != TimelineMonthCardStyle.none);
+        final listBoundary = listNeedsStats
+            ? ref.watch(diaryDayBoundaryProvider)
+            : DayBoundary.midnight;
+        final listOverviews = listNeedsStats
+            ? ref.watch(timelineOverviewsProvider(diaryPageQuery.scope)).value
+            : null;
+        final listFilteredOverviews = listOverviews == null ? null :
+            filterTimelineOverviews(
+              listOverviews,
+              requiredTagIds: diaryPageQuery.requiredTagIds.toSet(),
+              keyword: diaryPageQuery.keyword,
+            );
+        final listMonthSummaries = listOverviews != null &&
+            cardModeStyle.monthCard != TimelineMonthCardStyle.none
+            ? computeTimelineMonthSummaries(
+                overviews: listOverviews,
+                dayMoods: cardModeStyle.monthCard == TimelineMonthCardStyle.mood
+                    ? ref.watch(dayMoodsProvider).value ?? const {}
+                    : const {},
+                moodPalette: ref.watch(diaryMoodPaletteProvider),
+                requiredTagIds: diaryPageQuery.requiredTagIds.toSet(),
+                keyword: diaryPageQuery.keyword,
+                boundary: listBoundary,
+              )
+            : const <(int, int), TimelineMonthSummary>{};
+        final listFirstWeekday = listNeedsStats
+            ? watchGoalFirstWeekday(context, ref)
+            : DateTime.monday;
         final cardSideMargin = isTimeline
             ? kTimelineHorizontalPadding
             : cardModeStyle.sideMargin;
@@ -942,15 +976,7 @@ class _DiariesPage extends ConsumerState<DiariesPage>
                   onOpenAi: ref.watch(aiHubAvailableProvider)
                       ? () => unawaited(openAiAssistant(context, ref))
                       : null,
-                  searchHint: scopeResolution.isAll
-                      ? null
-                      : context.l10n.notebookSearchIn(
-                          NotebookSwitcherChip.labelFor(
-                            context,
-                            currentNotebook,
-                            unfiled: scopeResolution.isUnfiled,
-                          ),
-                        ),
+                  searchHint: context.l10n.diarySearchPreviewHint,
                 );
               },
             ),
@@ -1193,6 +1219,12 @@ class _DiariesPage extends ConsumerState<DiariesPage>
                       menuActions: _controller.menuActions(
                         notebooksEnabled: notebooksEnabled,
                       ),
+                      dateGroupingEnabled: listGrouping,
+                      dayBoundary: listBoundary,
+                      firstWeekday: listFirstWeekday,
+                      monthSummaries: listMonthSummaries,
+                      groupOverviews: listFilteredOverviews,
+                      monthStatsFiltered: diaryPageQuery.requiredTagIds.isNotEmpty || diaryPageQuery.keyword.trim().isNotEmpty,
                       sectionHeaderBuilder: _bookSectionHeaders(
                         scopeResolution,
                         displayedItems,

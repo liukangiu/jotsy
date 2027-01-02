@@ -53,6 +53,13 @@ abstract final class DiaryCardDateFormatter {
       );
     }
     final logicalDay = boundary.dayOf(local);
+    if (format == DiaryCardDateFormat.weekdayTime ||
+        format == DiaryCardDateFormat.timeOnly) {
+      final clock = DateFormat.Hm(l10n.localeName).format(local);
+      return format == DiaryCardDateFormat.timeOnly
+          ? clock
+          : '${DateFormat.E(l10n.localeName).format(logicalDay)} $clock';
+    }
     final nowDay = boundary.dayOf(localNow);
     var text = switch (format) {
       DiaryCardDateFormat.eyebrow when showWeekday => l10n.formatEyebrowDate(

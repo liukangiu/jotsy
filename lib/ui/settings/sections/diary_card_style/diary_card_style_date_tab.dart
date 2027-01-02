@@ -54,11 +54,15 @@ class DiaryCardStyleDateTab extends StatelessWidget {
         );
 
     final relative = meta.dateFormat == DiaryCardDateFormat.relative;
+    final fixedClock = meta.dateFormat == DiaryCardDateFormat.weekdayTime ||
+        meta.dateFormat == DiaryCardDateFormat.timeOnly;
     final dateFormats = <(DiaryCardDateFormat, String)>[
       (DiaryCardDateFormat.eyebrow, l10n.diaryCardStyleDateEyebrow),
       (DiaryCardDateFormat.full, l10n.diaryCardStyleDateFull),
       (DiaryCardDateFormat.numeric, l10n.diaryCardStyleDateNumeric),
       (DiaryCardDateFormat.relative, l10n.diaryCardStyleDateRelative),
+      (DiaryCardDateFormat.weekdayTime, '星期＋时间'),
+      (DiaryCardDateFormat.timeOnly, '仅时间'),
     ];
     final footerModes = <(DiaryCardFooterTime, String)>[
       (DiaryCardFooterTime.relativeUpdated, l10n.diaryCardStyleFooterRelative),
@@ -98,7 +102,7 @@ class DiaryCardStyleDateTab extends StatelessWidget {
                 title: l10n.diaryCardStyleShowWeekday,
                 subtitle: relative ? l10n.diaryCardStyleRelativeNote : null,
                 value: meta.showWeekday,
-                onChanged: relative
+                onChanged: relative || fixedClock
                     ? null
                     : (bool v) => commitMeta(meta.copyWith(showWeekday: v)),
               ),
@@ -106,7 +110,7 @@ class DiaryCardStyleDateTab extends StatelessWidget {
                 title: l10n.diaryCardStyleShowTime,
                 subtitle: relative ? l10n.diaryCardStyleRelativeNote : null,
                 value: meta.showTime,
-                onChanged: relative
+                onChanged: relative || fixedClock
                     ? null
                     : (bool v) => commitMeta(meta.copyWith(showTime: v)),
               ),

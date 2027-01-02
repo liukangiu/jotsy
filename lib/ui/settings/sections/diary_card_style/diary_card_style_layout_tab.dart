@@ -101,6 +101,71 @@ class DiaryCardStyleLayoutTab extends StatelessWidget {
               ? l10n.diaryCardStyleColumnsFootnote
               : null,
           children: <Widget>[
+            if (controller.mode == DiaryCardMode.list) ...<Widget>[
+              SettingsChoiceTile(
+                title: '日期分组',
+                child: ExpressiveButtonGroup<DiaryListDateGroup>(
+                  segments: <ButtonSegment<DiaryListDateGroup>>[
+                    for (final (value, label) in const [
+                      (DiaryListDateGroup.none, '无'),
+                      (DiaryListDateGroup.day, '按天'),
+                      (DiaryListDateGroup.week, '按周'),
+                      (DiaryListDateGroup.month, '按月'),
+                    ])
+                      ButtonSegment(value: value, label: Text(label)),
+                  ],
+                  selected: <DiaryListDateGroup>{m.dateGroup},
+                  onSelectionChanged: (v) => controller.commitMode(
+                    (s) => s.copyWith(dateGroup: v.single),
+                  ),
+                ),
+              ),
+              SettingsSwitchTile(
+                title: '显示星期',
+                value: m.groupWeekday,
+                onChanged: (v) => controller.commitMode(
+                  (s) => s.copyWith(groupWeekday: v),
+                ),
+              ),
+              SettingsSwitchTile(
+                title: '显示分组篇数与字数',
+                value: m.groupStats,
+                onChanged: (v) => controller.commitMode(
+                  (s) => s.copyWith(groupStats: v),
+                ),
+              ),
+              SettingsChoiceTile(
+                title: '月份统计',
+                child: ExpressiveButtonGroup<TimelineMonthCardStyle>(
+                  segments: <ButtonSegment<TimelineMonthCardStyle>>[
+                    for (final (value, label) in const [
+                      (TimelineMonthCardStyle.none, '无'),
+                      (TimelineMonthCardStyle.stats, '统计'),
+                      (TimelineMonthCardStyle.mood, '心情'),
+                    ])
+                      ButtonSegment(value: value, label: Text(label)),
+                  ],
+                  selected: <TimelineMonthCardStyle>{m.monthCard},
+                  onSelectionChanged: (v) => controller.commitMode(
+                    (s) => s.copyWith(monthCard: v.single),
+                  ),
+                ),
+              ),
+              SettingsSwitchTile(
+                title: '左滑归档',
+                value: m.swipeArchive,
+                onChanged: (v) => controller.commitMode(
+                  (s) => s.copyWith(swipeArchive: v),
+                ),
+              ),
+              SettingsSwitchTile(
+                title: '显示录音',
+                value: m.showAudio,
+                onChanged: (v) => controller.commitMode(
+                  (s) => s.copyWith(showAudio: v),
+                ),
+              ),
+            ],
             if (controller.mode == DiaryCardMode.waterfall)
               SettingsChoiceTile(
                 title: l10n.diaryCardStyleColumns,

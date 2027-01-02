@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../../../core/services/day_start_settings.dart';
+import '../../../utils/text_stats.dart';
+import '../viewmodels/diary_timeline_rows.dart';
+import '../viewmodels/diary_timeline_stats.dart';
+import '../widgets/diary_timeline/timeline_inline_rows.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../app/theme/app_spacing.dart';
@@ -75,6 +81,13 @@ class DiariesListSection extends StatelessWidget {
     this.enableCoverHero = true,
     this.opensLockedCapsulePage = true,
     this.sectionHeaderBuilder,
+    this.dateGroupingEnabled = false,
+    this.dayBoundary = DayBoundary.midnight,
+    this.firstWeekday = DateTime.monday,
+    this.monthSummaries = const {},
+    this.groupOverviews,
+    this.monthStatsFiltered = false,
+    this.sampleMonthStats = false,
     this.availableWidth,
     this.minWaterfallColumns = 0,
     this.readingRing = false,
@@ -169,6 +182,13 @@ class DiariesListSection extends StatelessWidget {
   /// 返回 null 表示这篇上方没有。只在列表布局生效，瀑布流忽略；默认 null，
   /// 其他列表（归档、搜索、全部日记）不受影响。
   final Widget? Function(BuildContext context, int index)? sectionHeaderBuilder;
+  final bool dateGroupingEnabled;
+  final DayBoundary dayBoundary;
+  final int firstWeekday;
+  final Map<(int, int), TimelineMonthSummary> monthSummaries;
+  final List<ExploreDiaryOverview>? groupOverviews;
+  final bool monthStatsFiltered;
+  final bool sampleMonthStats;
 
   /// 本区块实际可用的宽度（含卡片左右边距），卡片样式按它解析。由调用方在
   /// 滚动视图之外量好传入（`LayoutBuilder`），不在这里用 `SliverLayoutBuilder`：
@@ -369,6 +389,9 @@ class DiariesListSection extends StatelessWidget {
     // 每项都挂启动编排槽位（结构恒定）；首屏之后的项落在同一槽位，编排结束
     // 后它们本就是落定态。通过 findChildIndexCallback 按日记 id 复用元素、
     // 通过 itemKeys 保持视口锚点稳定，删改条目时后续卡片不再整批重挂闪烁。
+    final dateHeaders = dateGroupingEnabled && sectionHeaderBuilder == null
+        ? _dateHeaders(context, modeStyle)
+        : const <String, Widget>{};
     final listItemKeys = <Object>[for (final item in items) item.diary.diaryId];
     final listIndexByKey = <String, int>{
       for (var i = 0; i < items.length; i++)
@@ -386,7 +409,8 @@ class DiariesListSection extends StatelessWidget {
           final sourceIndex = frame.sourceIndexOf(index);
           final sectionHeader = sourceIndex == null
               ? null
-              : sectionHeaderBuilder?.call(context, sourceIndex);
+              : sectionHeaderBuilder?.call(context, sourceIndex) ??
+                  dateHeaders[diaryId];
           final presence = presenceOf(diaryId);
           return KeyedSubtree(
             key: ValueKey<String>('list_$diaryId'),
@@ -439,6 +463,142 @@ class DiariesListSection extends StatelessWidget {
             key is ValueKey<String> ? listIndexByKey[key.value] : null,
       ),
     );
+  }
+
+  TimelineMonthSummary _sampleMonthSummary((int, int) month) {
+    final (year, number) = month;
+    final days = DateUtils.getDaysInMonth(year, number);
+    final counts = List<int>.filled(days + 1, 0);
+    var entries = 0;
+    var words = 0;
+    var photos = 0;
+    for (final item in diaries) {
+      final day = dayBoundary.dayOf(item.diary.createdAt);
+      if (day.year != year || day.month != number) continue;
+      counts[day.day]++;
+      entries++;
+      words += TextStats.countWords(item.diary.contentText);
+      if (item.diary.cover?.trim().isNotEmpty ?? false) photos++;
+    }
+    return TimelineMonthSummary(
+      year: year, month: number, entryCount: entries, wordCount: words,
+      photoCount: photos,
+      days: [
+        for (var day = 1; day <= days; day++)
+          TimelineMonthDayMood(day: day, date: DateTime(year, number, day),
+            entryCount: counts[day]),
+      ],
+    );
+  }
+
+  // 日期标题作为现有列表项的一部分，保留 Sliver 的索引和定位。
+  Map<String, Widget> _dateHeaders(
+    BuildContext context,
+    DiaryCardModeStyle style,
+  ) {
+    if (style.dateGroup == DiaryListDateGroup.none &&
+        style.monthCard == TimelineMonthCardStyle.none) {
+      return const {};
+    }
+    DateTime groupKey(DateTime date) {
+      final day = dayBoundary.dayOf(date);
+      return switch (style.dateGroup) {
+        DiaryListDateGroup.none || DiaryListDateGroup.day => day,
+        DiaryListDateGroup.week => DateTime(day.year, day.month,
+          day.day - (day.weekday - firstWeekday + 7) % 7),
+        DiaryListDateGroup.month => DateTime(day.year, day.month),
+      };
+    }
+    final counts = <DateTime, (int, int)>{};
+    void count(DateTime time, String text) {
+      final key = groupKey(time);
+      final old = counts[key] ?? (0, 0);
+      counts[key] = (old.$1 + 1, old.$2 + TextStats.countWords(text));
+    }
+    if (style.groupStats && style.dateGroup != DiaryListDateGroup.none) {
+      final overviews = groupOverviews;
+      if (overviews != null) {
+        for (final item in overviews) {
+          count(item.createdAt, item.contentText);
+        }
+      } else {
+        for (final item in diaries) {
+          count(item.diary.createdAt, item.diary.contentText);
+        }
+      }
+    }
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final colors = Theme.of(context).colorScheme;
+    final headers = <String, Widget>{};
+    final shownMonths = <(int, int)>{};
+    DateTime? previous;
+    for (final item in diaries) {
+      final date = dayBoundary.dayOf(item.diary.createdAt);
+      final month = (date.year, date.month);
+      final key = groupKey(item.diary.createdAt);
+      final children = <Widget>[];
+      if (style.monthCard != TimelineMonthCardStyle.none &&
+          shownMonths.add(month)) {
+        final summary = monthSummaries[month] ??
+            (sampleMonthStats ? _sampleMonthSummary(month) : null);
+        if (summary != null) {
+          children.add(TimelineMonthCard(
+            row: TimelineMonthCardRow(
+              year: month.$1, month: month.$2, summary: summary,
+              isFiltered: monthStatsFiltered,
+            ),
+            cardStyle: style.monthCard,
+          ));
+        }
+      }
+      if (style.dateGroup != DiaryListDateGroup.none && key != previous) {
+        var title = switch (style.dateGroup) {
+          DiaryListDateGroup.day => DateFormat.MMMd(locale).format(key),
+          DiaryListDateGroup.week => '${DateFormat.MMMd(locale).format(key)} – ${DateFormat.MMMd(locale).format(DateTime(key.year, key.month, key.day + 6))}',
+          DiaryListDateGroup.month => DateFormat.yMMMM(locale).format(key),
+          DiaryListDateGroup.none => '',
+        };
+        if (style.groupWeekday && style.dateGroup == DiaryListDateGroup.day) {
+          title += ' · ${DateFormat.E(locale).format(key)}';
+        }
+        if (style.dateGroup != DiaryListDateGroup.month &&
+            key.year != DateTime.now().year) {
+          title = '${key.year}年$title';
+        }
+        final stats = counts[key] ?? (0, 0);
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(title, style: Theme.of(context).textTheme.labelLarge),
+                ),
+              ),
+              if (style.groupStats) ...[
+                const SizedBox(width: 8),
+                Text('${stats.$1} 篇 · ${stats.$2} 字',
+                  style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ],
+          ),
+        ));
+      }
+      previous = key;
+      if (children.isNotEmpty) {
+        headers[item.diary.diaryId] = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        );
+      }
+    }
+    return headers;
   }
 
   /// 包一层让位动画（[controller] 为 null 时原样返回）。
@@ -509,7 +669,7 @@ class DiariesListSection extends StatelessWidget {
       card = DiaryCardContextMenu(
         diary: diary,
         actions: actions,
-        enabled: !isSelectionMode,
+        enabled: !isSelectionMode && resolved.modeStyle.swipeArchive,
         child: card,
       );
     }

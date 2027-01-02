@@ -26,6 +26,12 @@ class DiaryCardModeStyle {
     required this.previewMaxLines,
     required this.metaPosition,
     this.columns = 2,
+    this.dateGroup = DiaryListDateGroup.none,
+    this.monthCard = TimelineMonthCardStyle.none,
+    this.groupWeekday = true,
+    this.groupStats = true,
+    this.swipeArchive = true,
+    this.showAudio = true,
   });
 
   static const listDefaults = DiaryCardModeStyle(
@@ -109,6 +115,12 @@ class DiaryCardModeStyle {
 
   /// 瀑布流列数；窄屏放不下时渲染层自动减列。
   final int columns;
+  final DiaryListDateGroup dateGroup;
+  final TimelineMonthCardStyle monthCard;
+  final bool groupWeekday;
+  final bool groupStats;
+  final bool swipeArchive;
+  final bool showAudio;
 
   DiaryCardModeStyle copyWith({
     DiaryCardCoverPosition? coverPosition,
@@ -129,6 +141,12 @@ class DiaryCardModeStyle {
     int? previewMaxLines,
     DiaryCardMetaPosition? metaPosition,
     int? columns,
+    DiaryListDateGroup? dateGroup,
+    TimelineMonthCardStyle? monthCard,
+    bool? groupWeekday,
+    bool? groupStats,
+    bool? swipeArchive,
+    bool? showAudio,
   }) {
     return DiaryCardModeStyle(
       coverPosition: coverPosition ?? this.coverPosition,
@@ -149,6 +167,12 @@ class DiaryCardModeStyle {
       previewMaxLines: previewMaxLines ?? this.previewMaxLines,
       metaPosition: metaPosition ?? this.metaPosition,
       columns: columns ?? this.columns,
+      dateGroup: dateGroup ?? this.dateGroup,
+      monthCard: monthCard ?? this.monthCard,
+      groupWeekday: groupWeekday ?? this.groupWeekday,
+      groupStats: groupStats ?? this.groupStats,
+      swipeArchive: swipeArchive ?? this.swipeArchive,
+      showAudio: showAudio ?? this.showAudio,
     );
   }
 
@@ -172,11 +196,17 @@ class DiaryCardModeStyle {
         other.titleMaxLines == titleMaxLines &&
         other.previewMaxLines == previewMaxLines &&
         other.metaPosition == metaPosition &&
-        other.columns == columns;
+        other.columns == columns &&
+        other.dateGroup == dateGroup &&
+        other.monthCard == monthCard &&
+        other.groupWeekday == groupWeekday &&
+        other.groupStats == groupStats &&
+        other.swipeArchive == swipeArchive &&
+        other.showAudio == showAudio;
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll(<Object>[
     coverPosition,
     coverSide,
     coverShape,
@@ -195,5 +225,11 @@ class DiaryCardModeStyle {
     previewMaxLines,
     metaPosition,
     columns,
-  );
+    dateGroup,
+    monthCard,
+    groupWeekday,
+    groupStats,
+    swipeArchive,
+    showAudio,
+  ]);
 }

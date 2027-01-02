@@ -146,6 +146,8 @@ class _DiaryCardStylePreviewState extends ConsumerState<DiaryCardStylePreview> {
                                 onToggleSelection: (diaryId, _) =>
                                     _toggle(diaryId),
                                 cardStyle: controller.style,
+                                dateGroupingEnabled: true,
+                                sampleMonthStats: true,
                                 moodPalette: ref.watch(
                                   diaryMoodPaletteProvider,
                                 ),
