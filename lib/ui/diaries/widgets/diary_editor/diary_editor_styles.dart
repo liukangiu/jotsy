@@ -81,7 +81,9 @@ TextStyle diaryEditorBodyStyle(
     fontSize: typography.fontSize,
     height: typography.lineHeight,
     letterSpacing: typography.letterSpacing,
-    fontWeight: FontWeight.values[(typography.fontWeight / 100).round().clamp(1, 9).toInt() - 1],
+    fontWeight: FontWeight(
+      typography.fontWeight.round().clamp(100, 900).toInt(),
+    ),
   );
 }
 

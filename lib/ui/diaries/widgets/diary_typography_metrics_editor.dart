@@ -86,9 +86,9 @@ class _DiaryTypographyMetricsEditorState
           _MetricRow(
             label: l10n.diaryPreviewStyleTitleWeight,
             value: current.fontWeight,
-            min: 100,
-            max: 900,
-            step: 100,
+            min: DiaryTypography.minFontWeight,
+            max: DiaryTypography.maxFontWeight,
+            step: DiaryTypography.fontWeightStep,
             onChanged: (v) => _preview(current.copyWith(fontWeight: v)),
             onCommit: (v) => _commit(current.copyWith(fontWeight: v)),
           ),

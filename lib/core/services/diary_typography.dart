@@ -55,6 +55,10 @@ class DiaryTypography {
   static const double maxFontSize = 32;
   static const double fontSizeStep = 1;
 
+  static const double minFontWeight = 100;
+  static const double maxFontWeight = 900;
+  static const double fontWeightStep = 25;
+
   static const double minLineHeight = 1.0;
   static const double maxLineHeight = 3.0;
   static const double lineHeightStep = 0.05;
@@ -133,7 +137,7 @@ class DiaryTypography {
     return DiaryTypography(
       fontId: _normalizeFontId(fontId ?? this.fontId),
       fontSize: normalizeFontSize(fontSize ?? this.fontSize),
-      fontWeight: _snap(fontWeight ?? this.fontWeight, 100, 900, 100, 400),
+      fontWeight: normalizeFontWeight(fontWeight ?? this.fontWeight),
       horizontalPadding: _snap(horizontalPadding ?? this.horizontalPadding, 8, 32, 2, 20),
       textLight: textLight == null ? this.textLight : textLight(),
       textDark: textDark == null ? this.textDark : textDark(),
@@ -249,6 +253,10 @@ class DiaryTypography {
 
   static double normalizeFontSize(double value) =>
       _snap(value, minFontSize, maxFontSize, fontSizeStep, defaultFontSize);
+
+  static double normalizeFontWeight(double value) => _snap(
+    value, minFontWeight, maxFontWeight, fontWeightStep, 400,
+  );
 
   static double normalizeLineHeight(double value) => _snap(
     value,
