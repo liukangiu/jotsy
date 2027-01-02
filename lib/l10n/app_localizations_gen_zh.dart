@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'Jotsy';
+  String get appTitle => '拾日';
 
   @override
   String get navDiaries => '日记';
@@ -5496,7 +5496,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diaryDraftPickerNewBlank => '新建空白';
 
   @override
-  String get diarySearchPreviewHint => '在 Jotsy 中搜索';
+  String get diarySearchPreviewHint => '搜索';
 
   @override
   String backupOverwriteAllTemplates(int count) {
