@@ -25,7 +25,7 @@ import 'package:node_diary/ui/app_surface/widgets/app_page_background.dart';
 class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key});
 
-  static const String _appName = 'Jotsy';
+  static const String _appName = '拾日';
   static const String _appIconAssetPath = 'assets/app_icon/mingcute_icon.png';
   static const String _repoUrl = 'https://github.com/CikeSeven/jotsy';
   static const String _issueUrl = 'https://github.com/CikeSeven/jotsy/issues';
