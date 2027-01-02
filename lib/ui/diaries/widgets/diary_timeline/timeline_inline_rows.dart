@@ -105,10 +105,11 @@ class _TimelineMonthCardState extends State<TimelineMonthCard> {
                     color: colorScheme.onSurface,
                   ),
                 ),
-                const Spacer(),
-                Flexible(
+                const SizedBox(width: 8),
+                Expanded(
                   child: Text(
                     statsText,
+                    textAlign: TextAlign.end,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
