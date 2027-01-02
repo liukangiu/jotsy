@@ -58,7 +58,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.haowanji.diary"
+        applicationId = "haowanji.diary"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
