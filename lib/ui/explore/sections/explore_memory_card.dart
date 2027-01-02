@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/app/theme/app_color_scheme.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:node_diary/l10n/app_localizations.dart';
 
@@ -223,7 +224,9 @@ class _ExploreMemoryCardState extends State<ExploreMemoryCard> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.primary,
+                      color: isCleanAppColorScheme(colorScheme)
+                          ? colorScheme.onSurfaceVariant
+                          : colorScheme.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

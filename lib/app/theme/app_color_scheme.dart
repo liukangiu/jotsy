@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/services/theme_color_preferences.dart';
+
 /// 主题色“黑白”的种子：纯黑。
 ///
 /// 色板里没有纯黑，只有主题色选择器末尾的“黑白”色系（`kMonochromeThemeFamily`）
@@ -33,6 +35,9 @@ ColorScheme appColorSchemeFromSeed(
   Brightness brightness, {
   DynamicSchemeVariant variant = DynamicSchemeVariant.tonalSpot,
 }) {
+  if (seed.toARGB32() == kCleanThemeSeedValue) {
+    return _cleanColorScheme(brightness);
+  }
   if (seed.toARGB32() == kMonochromeThemeSeedValue) {
     return ColorScheme.fromSeed(
       seedColor: seed,
@@ -46,6 +51,52 @@ ColorScheme appColorSchemeFromSeed(
     dynamicSchemeVariant: variant,
   );
   return isAchromaticColor(seed) ? _withoutHue(scheme) : scheme;
+}
+
+/// Fixed clean colors; only actions and meaningful selection carry blue.
+const Color _cleanDarkPrimary = Color(0xFF91B9FF);
+bool isCleanAppColorScheme(ColorScheme scheme) =>
+    scheme.primary == (scheme.brightness == Brightness.dark
+        ? _cleanDarkPrimary
+        : const Color(kCleanThemeSeedValue));
+
+ColorScheme _cleanColorScheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final neutral = _withoutHue(ColorScheme.fromSeed(
+    seedColor: const Color(kCleanThemeSeedValue),
+    brightness: brightness,
+  ));
+  return neutral.copyWith(
+    primary: dark ? _cleanDarkPrimary : const Color(kCleanThemeSeedValue),
+    onPrimary: dark ? const Color(0xFF0C244A) : Colors.white,
+    primaryContainer: dark ? const Color(0xFF223C61) : const Color(0xFFE8F1FD),
+    onPrimaryContainer: dark ? const Color(0xFFD5E5FF) : const Color(0xFF174EAA),
+    primaryFixed: const Color(0xFFD6E5FF),
+    primaryFixedDim: const Color(0xFFACC9FA),
+    onPrimaryFixed: const Color(0xFF102A50),
+    onPrimaryFixedVariant: const Color(0xFF284F8C),
+    secondary: dark ? const Color(0xFFB7BBC2) : const Color(0xFF646870),
+    onSecondary: dark ? const Color(0xFF202226) : Colors.white,
+    secondaryContainer: dark ? const Color(0xFF36383D) : const Color(0xFFE3E4E6),
+    onSecondaryContainer: dark ? const Color(0xFFE7E8EB) : const Color(0xFF31343A),
+    tertiary: dark ? _cleanDarkPrimary : const Color(kCleanThemeSeedValue),
+    onTertiary: dark ? const Color(0xFF0C244A) : Colors.white,
+    tertiaryContainer: dark ? const Color(0xFF223C61) : const Color(0xFFE8F1FD),
+    onTertiaryContainer: dark ? const Color(0xFFD5E5FF) : const Color(0xFF174EAA),
+    surface: dark ? const Color(0xFF17181B) : const Color(0xFFF2F3F5),
+    surfaceDim: dark ? const Color(0xFF17181B) : const Color(0xFFE3E4E6),
+    surfaceBright: dark ? const Color(0xFF303136) : Colors.white,
+    surfaceContainerLowest: dark ? const Color(0xFF101114) : Colors.white,
+    surfaceContainerLow: dark ? const Color(0xFF202125) : const Color(0xFFFAFAFB),
+    surfaceContainer: dark ? const Color(0xFF28292D) : const Color(0xFFF0F1F3),
+    surfaceContainerHigh: dark ? const Color(0xFF303136) : const Color(0xFFEDEEF0),
+    surfaceContainerHighest: dark ? const Color(0xFF393B40) : const Color(0xFFE3E4E6),
+    onSurface: dark ? const Color(0xFFE8E9EB) : const Color(0xFF1C1C1E),
+    onSurfaceVariant: dark ? const Color(0xFFAAADB3) : const Color(0xFF676B72),
+    outline: dark ? const Color(0xFF898C92) : const Color(0xFF85888E),
+    outlineVariant: dark ? const Color(0xFF414349) : const Color(0xFFE3E4E6),
+    surfaceTint: Colors.transparent,
+  );
 }
 
 /// 除错误色（删除、校验失败仍须一眼认出是红色）以外的色槽全部去掉色相。

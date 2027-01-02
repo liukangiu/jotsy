@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_color_scheme.dart';
 import 'expressive_motion.dart';
 
 /// 用原生控件承载 Expressive 的状态形状，保留焦点、键盘、禁用态和语义树。
@@ -28,6 +29,7 @@ abstract final class ExpressiveControls {
 
   static ThemeData apply(ThemeData theme) {
     final colors = theme.colorScheme;
+    final clean = isCleanAppColorScheme(colors);
     final style = button(theme.textTheme);
     final textStyle = style.copyWith(
       padding: const WidgetStatePropertyAll(
@@ -89,7 +91,23 @@ abstract final class ExpressiveControls {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       ),
       switchTheme: SwitchThemeData(
-        trackOutlineWidth: const WidgetStatePropertyAll(1),
+        trackOutlineWidth: WidgetStatePropertyAll(clean ? 0.0 : 1.0),
+        trackColor: clean
+            ? WidgetStateProperty.resolveWith<Color?>((states) {
+                if (states.contains(WidgetState.disabled)) return null;
+                return states.contains(WidgetState.selected)
+                    ? colors.primary
+                    : colors.surfaceContainerHighest;
+              })
+            : null,
+        thumbColor: clean
+            ? WidgetStateProperty.resolveWith<Color?>((states) {
+                if (states.contains(WidgetState.disabled)) return null;
+                return states.contains(WidgetState.selected)
+                    ? colors.onPrimary
+                    : colors.onSurfaceVariant;
+              })
+            : null,
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),

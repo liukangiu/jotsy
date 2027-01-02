@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/app/theme/app_color_scheme.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:node_diary/l10n/app_localizations.dart';
@@ -183,7 +184,13 @@ class _CalendarSummaryItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (icon != null)
-                FaIcon(icon, size: 11, color: colorScheme.primary),
+                FaIcon(
+                  icon,
+                  size: 11,
+                  color: isCleanAppColorScheme(colorScheme)
+                      ? colorScheme.onSurfaceVariant
+                      : colorScheme.primary,
+                ),
               if (emoji != null)
                 Text(
                   emoji,

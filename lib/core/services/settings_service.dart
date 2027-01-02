@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_languages.dart';
 import 'diary_typography.dart';
 import 'feature_tips.dart';
+import 'theme_color_preferences.dart';
 
 export 'diary_typography.dart';
 
@@ -283,6 +284,8 @@ class SettingsService {
 
   static const _keyThemeMode = 'app.settings.theme_mode';
   static const _keyThemeSeedColorValue = 'app.settings.theme_seed_color_value';
+  // Local convenience only: remember the original palette when changing modes.
+  static const _keyLastOriginalSeed = 'app.settings.last_original_theme_seed';
   // 旧版“标签页切换曲线”（首页切页改为弹簧后移除）；启动时删除。
   static const _keyLegacyHomeTabSwitchCurve =
       'app.settings.home_tab_switch_curve';
@@ -386,7 +389,7 @@ class SettingsService {
     final storedOnboarding = prefs.get(onboardingKey);
     final mode = _parseMode(prefs.getString(_keyThemeMode));
     final themeSeedColorValue =
-        prefs.getInt(_keyThemeSeedColorValue) ?? defaultThemeSeedColorValue;
+        prefs.getInt(_keyThemeSeedColorValue) ?? kCleanThemeSeedValue;
     final diaryTypography = await _loadDiaryTypography(prefs);
     final fontScale = _normalizeFontScale(
       prefs.getDouble(_keyFontScale) ?? defaultFontScale,
@@ -527,6 +530,23 @@ class SettingsService {
     final value = color.toARGB32();
     themeSeedColorNotifier.value = Color(value);
     await _writePreference(_prefs.setInt(_keyThemeSeedColorValue, value));
+  }
+
+  Future<void> setCleanTheme(bool enabled) async {
+    final current = themeSeedColorValue;
+    if (enabled) {
+      if (current == kCleanThemeSeedValue) return;
+      await _writePreference(_prefs.setInt(_keyLastOriginalSeed, current));
+      await setThemeSeedColor(const Color(kCleanThemeSeedValue));
+    } else {
+      if (current != kCleanThemeSeedValue) return;
+      final previous = _prefs.getInt(_keyLastOriginalSeed);
+      await setThemeSeedColor(Color(
+        previous == null || previous == kCleanThemeSeedValue
+            ? defaultThemeSeedColorValue
+            : previous,
+      ));
+    }
   }
 
   Future<void> setDiaryTypography(DiaryTypography typography) async {

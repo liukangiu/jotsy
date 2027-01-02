@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/app/theme/app_color_scheme.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:node_diary/l10n/app_localizations.dart';
 
@@ -82,7 +83,9 @@ class _ExploreRandomCardState extends State<ExploreRandomCard> {
                       Text(
                         l10n.formatFullDate(entry.day),
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
+                          color: isCleanAppColorScheme(scheme)
+                              ? scheme.onSurfaceVariant
+                              : scheme.primary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

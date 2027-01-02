@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/app/theme/app_color_scheme.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:node_diary/l10n/app_localizations.dart';
@@ -59,7 +60,9 @@ class ExploreRecapCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: look.accentOf(scheme),
+                color: isCleanAppColorScheme(scheme)
+                    ? scheme.onSurface
+                    : look.accentOf(scheme),
                 fontWeight: FontWeight.w800,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),

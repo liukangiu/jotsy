@@ -4,6 +4,7 @@ import 'package:node_diary/ui/widgets/expressive_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:node_diary/core/services/settings_service.dart';
+import 'package:node_diary/core/services/theme_color_preferences.dart';
 import 'package:node_diary/l10n/app_localizations.dart';
 import 'package:node_diary/ui/widgets/color_palette_families.dart';
 import '../../widgets/app_modal/app_dialog.dart';
@@ -41,6 +42,8 @@ class SettingsThemeSection extends StatelessWidget {
                   valueListenable: settingsService.fontScaleNotifier,
                   builder:
                       (BuildContext context, double fontScale, Widget? child) {
+                        final cleanTheme = themeSeedColor.toARGB32() ==
+                            kCleanThemeSeedValue;
                         final selection = resolveColorPaletteSelection(
                           initialColor: themeSeedColor.toARGB32(),
                           fallbackFamilyIndex: _fallbackFamilyIndex,
@@ -70,6 +73,36 @@ class SettingsThemeSection extends StatelessWidget {
                                   id: SettingsSpotlightIds.appearanceThemeColor,
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('配色方案'),
+                                        const SizedBox(height: 8),
+                                        ExpressiveButtonGroup<bool>(
+                                          selected: <bool>{cleanTheme},
+                                          segments: const <ButtonSegment<bool>>[
+                                            ButtonSegment<bool>(
+                                              value: false,
+                                              label: Text('原版配色'),
+                                            ),
+                                            ButtonSegment<bool>(
+                                              value: true,
+                                              label: Text('清爽配色'),
+                                            ),
+                                          ],
+                                          onSelectionChanged: (values) {
+                                            if (values.isNotEmpty) {
+                                              settingsService.setCleanTheme(values.single);
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                if (!cleanTheme)
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
                                     child: PaletteColorPicker(
                                       selectedColor: themeSeedColor,
                                       selectedFamilyIndex:
@@ -87,7 +120,6 @@ class SettingsThemeSection extends StatelessWidget {
                                           settingsService.setThemeSeedColor,
                                     ),
                                   ),
-                                ),
                               ],
                             ),
                             const SizedBox(height: 16),

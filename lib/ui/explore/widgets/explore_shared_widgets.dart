@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:node_diary/app/theme/app_color_scheme.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../app_surface/widgets/app_glass_field.dart';
@@ -351,7 +352,9 @@ class ExploreStatTile extends StatelessWidget {
                   maxLines: format == null ? null : 1,
                   overflow: format == null ? null : TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: look.accentOf(colorScheme),
+                    color: isCleanAppColorScheme(colorScheme)
+                        ? colorScheme.onSurface
+                        : look.accentOf(colorScheme),
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
                     fontFeatures: const <FontFeature>[
