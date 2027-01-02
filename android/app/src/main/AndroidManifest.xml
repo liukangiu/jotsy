@@ -64,7 +64,7 @@
         android:maxSdkVersion="29" />
 
     <application
-        android:label="Jotsy"
+        android:label="拾日"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:fullBackupContent="@xml/diagnostic_backup_rules"
