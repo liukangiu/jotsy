@@ -75,12 +75,13 @@ TextStyle diaryEditorBodyStyle(
   final inherited = DefaultTextStyle.of(context).style;
   return inherited.copyWith(
     color:
-        textColor ?? inherited.color ?? Theme.of(context).colorScheme.onSurface,
+        textColor ?? appearance.bodyColor(context) ?? inherited.color ??
+        Theme.of(context).colorScheme.onSurface,
     fontFamily: appearance.fontFamily,
     fontSize: typography.fontSize,
     height: typography.lineHeight,
     letterSpacing: typography.letterSpacing,
-    fontWeight: FontWeight.normal,
+    fontWeight: FontWeight.values[(typography.fontWeight / 100).round().clamp(1, 9).toInt() - 1],
   );
 }
 

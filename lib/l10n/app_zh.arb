@@ -4226,6 +4226,14 @@
   "@diaryTypographyLayoutSection": {
     "description": "正文字体与排版：排版数值分组标题。"
   },
+  "settingsShowMindMapEntry": "显示思维导图入口",
+  "@settingsShowMindMapEntry": {
+    "description": "Show the mind map entry on new diaries."
+  },
+  "settingsShowTemplateSuggestions": "显示日记模板推荐",
+  "@settingsShowTemplateSuggestions": {
+    "description": "Show template suggestions on new diaries."
+  },
   "diaryTypographyFontSize": "字号",
   "@diaryTypographyFontSize": {
     "description": "正文排版：字号滑块标题。"

@@ -19,6 +19,8 @@ import '../models/settings_spotlight_ids.dart';
 import '../widgets/diary_font_delete_dialog.dart';
 import '../widgets/settings_card_group.dart';
 import '../widgets/settings_option_tiles.dart';
+import '../widgets/style_editor/style_custom_color_tile.dart';
+import '../../diaries/viewmodels/diary_card_colors.dart';
 import '../widgets/settings_spotlight.dart';
 import '../../widgets/form_width.dart';
 import 'package:node_diary/ui/app_surface/models/app_surface_enums.dart';
@@ -212,6 +214,32 @@ class _DiaryTypographyPageState extends ConsumerState<DiaryTypographyPage> {
                                     AppSpacing.s,
                                   ),
                                 ),
+                                SettingsSwitchTile(
+                                  title: l10n.diaryPreviewStyleTextColor,
+                                  value: typography.textLight != null,
+                                  onChanged: (enabled) => _controller.commit(
+                                    typography.copyWith(
+                                      textLight: () => enabled
+                                          ? const Color(0xFF303030).toARGB32()
+                                          : null,
+                                      textDark: () => null,
+                                    ),
+                                  ),
+                                ),
+                                if (typography.textLight != null)
+                                  StyleCustomColorTile(
+                                    title: l10n.diaryCardStyleBodyColor,
+                                    light: typography.textLight!,
+                                    dark: typography.textDark,
+                                    role: DiaryCardColorRole.text,
+                                    nested: true,
+                                    onChanged: (color) => _controller.commit(
+                                      ref.read(diaryTypographyProvider).copyWith(
+                                        textLight: () => color.light,
+                                        textDark: () => color.dark,
+                                      ),
+                                    ),
+                                  ),
                                 SettingsSpotlightTarget(
                                   id: SettingsSpotlightIds.typographyPangu,
                                   child: SettingsSwitchTile(

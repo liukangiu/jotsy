@@ -3311,6 +3311,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryTypographyLayoutSection => 'Layout';
 
   @override
+  String get settingsShowMindMapEntry => 'Show mind map entry';
+
+  @override
+  String get settingsShowTemplateSuggestions => 'Show diary template suggestions';
+
+  @override
   String get diaryTypographyFontSize => 'Font size';
 
   @override

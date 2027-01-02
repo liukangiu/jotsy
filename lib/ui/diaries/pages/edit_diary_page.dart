@@ -1189,11 +1189,11 @@ class _EditDiaryPageState extends ConsumerState<EditDiaryPage>
     // 时正文区逐帧变矮，不必逐帧重建页头与编辑器（见 WidthLayoutBuilder）。
     return WidthLayoutBuilder(
       builder: (BuildContext context, double width) {
-        final resolved = reading?.resolved.atWidth(width);
+        final resolved = reading?.resolved.atWidth(width, bodyPadding: appearance.typography.horizontalPadding);
         return _buildEditorColumn(
           context,
           gutter: resolved == null
-              ? AppContentWidth.gutter(width, AppContentWidth.editor)
+              ? AppContentWidth.gutter(width, AppContentWidth.editor, minGutter: appearance.typography.horizontalPadding)
               : _readingGutter(resolved, width),
           resolveBottomSpacer: resolveBottomSpacer,
           contentLocked: contentLocked,
@@ -1342,6 +1342,7 @@ class _EditDiaryPageState extends ConsumerState<EditDiaryPage>
                   child: DiaryEditor(
                     controller: _contentController,
                     appearance: appearance,
+                    textColor: readingResolved?.bodyColor,
                     focusNode: _contentFocusNode,
                     onMediaCommand: (kind) =>
                         unawaited(_controller.importMedia(kind)),
@@ -1409,12 +1410,14 @@ class _EditDiaryPageState extends ConsumerState<EditDiaryPage>
           // 正文为空时可以把这篇变成思维导图（开始写正文后自己收起）。
           if (_isCreateEntry &&
               !_sourceMode &&
+              ref.watch(diaryCreatePrefsProvider.select((p) => p.showMindMapEntry)) &&
               ref.watch(appFeaturesProvider.select((f) => f.mindMaps)))
             DiaryMindMapEntryChip(
               content: _contentController,
               onPressed: contentLocked ? (_) {} : _convertToMindMap,
             ),
-          if (_isCreateEntry && templatesEnabled)
+          if (_isCreateEntry && templatesEnabled &&
+              ref.watch(diaryCreatePrefsProvider.select((p) => p.showTemplateSuggestions)))
             DiaryTemplateStrip(
               controller: _templates,
               diaryDate: _templateDiaryDate,

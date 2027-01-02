@@ -88,7 +88,7 @@ class _PublishDiaryPreviewState extends ConsumerState<PublishDiaryPreview> {
     );
     final scrollController = widget.scrollController;
     if (scrollController != null) {
-      final horizontal = 16.0 + widget.horizontalExtra;
+      final horizontal = appearance.typography.horizontalPadding + widget.horizontalExtra;
       final headerSlivers = <Widget>[
         ...widget.leadingSlivers,
         SliverToBoxAdapter(
@@ -131,7 +131,7 @@ class _PublishDiaryPreviewState extends ConsumerState<PublishDiaryPreview> {
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: EdgeInsets.fromLTRB(appearance.typography.horizontalPadding, 4, appearance.typography.horizontalPadding, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

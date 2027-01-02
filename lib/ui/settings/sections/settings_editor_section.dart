@@ -72,6 +72,14 @@ class SettingsEditorSection extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             SettingsCardGroup(
+              title: l10n.autoT0134,
+              children: <Widget>[
+                SettingsCreateEntrySwitch(settingsService: settingsService, mindMap: true),
+                SettingsCreateEntrySwitch(settingsService: settingsService, mindMap: false),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SettingsCardGroup(
               title: l10n.settingsEditorBehaviorGroup,
               children: <Widget>[
                 SettingsSpotlightTarget(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/diary_typography.dart';
+import 'diary_card_colors.dart';
 
 /// 正文排版的可渲染形态：用户偏好 + 实际使用的字族名。
 ///
@@ -37,6 +38,20 @@ class DiaryTextAppearance {
     TargetPlatform.windows => 'Segoe UI',
     _ => 'sans-serif',
   };
+
+  Color? bodyColor(BuildContext context) {
+    final light = typography.textLight;
+    if (light == null) return null;
+    final scheme = Theme.of(context).colorScheme;
+    final color = scheme.brightness == Brightness.light
+        ? Color(light)
+        : typography.textDark != null
+            ? Color(typography.textDark!)
+            : DiaryCardColors.deriveDark(Color(light), DiaryCardColorRole.text);
+    return DiaryCardColors.contrastOver(color, scheme.surface) >= 4.5
+        ? color
+        : null;
+  }
 
   /// 标题只跟随字体：字号、字重仍由各页面的标题样式决定。
   TextStyle? titleStyle(TextStyle? base) {

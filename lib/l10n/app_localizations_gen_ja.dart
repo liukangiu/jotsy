@@ -2974,6 +2974,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diaryTypographyLayoutSection => 'レイアウト';
 
   @override
+  String get settingsShowMindMapEntry => 'マインドマップの入口を表示';
+
+  @override
+  String get settingsShowTemplateSuggestions => '日記テンプレートのおすすめを表示';
+
+  @override
   String get diaryTypographyFontSize => '文字サイズ';
 
   @override

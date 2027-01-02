@@ -4226,6 +4226,14 @@
   "@diaryTypographyLayoutSection": {
     "description": "Body font & layout: layout values group title."
   },
+  "settingsShowMindMapEntry": "Показывать вход в интеллект-карту",
+  "@settingsShowMindMapEntry": {
+    "description": "Show the mind map entry on new diaries."
+  },
+  "settingsShowTemplateSuggestions": "Показывать рекомендуемые шаблоны дневника",
+  "@settingsShowTemplateSuggestions": {
+    "description": "Show template suggestions on new diaries."
+  },
   "diaryTypographyFontSize": "Размер шрифта",
   "@diaryTypographyFontSize": {
     "description": "Body layout: font size slider label."

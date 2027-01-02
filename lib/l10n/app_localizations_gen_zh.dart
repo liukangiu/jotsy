@@ -2923,6 +2923,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diaryTypographyLayoutSection => '排版';
 
   @override
+  String get settingsShowMindMapEntry => '显示思维导图入口';
+
+  @override
+  String get settingsShowTemplateSuggestions => '显示日记模板推荐';
+
+  @override
   String get diaryTypographyFontSize => '字号';
 
   @override

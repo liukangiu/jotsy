@@ -3410,6 +3410,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryTypographyLayoutSection => 'Оформление';
 
   @override
+  String get settingsShowMindMapEntry => 'Показывать вход в интеллект-карту';
+
+  @override
+  String get settingsShowTemplateSuggestions => 'Показывать рекомендуемые шаблоны дневника';
+
+  @override
   String get diaryTypographyFontSize => 'Размер шрифта';
 
   @override

@@ -190,13 +190,16 @@ class DiaryPreviewResolvedStyle {
 
   /// 按内容实际可用的宽度 [available] 重算版式（边距、正文列宽、头图），
   /// 配色不变。与上次换算的宽度相同（手机上通常如此）时返回自身。
-  DiaryPreviewResolvedStyle atWidth(double available) {
-    if (!available.isFinite || available <= 0 || available == _layoutWidth) {
+  DiaryPreviewResolvedStyle atWidth(double available, {double? bodyPadding}) {
+    final effectiveStyle = bodyPadding != null && style.page.horizontalPadding == 16
+        ? style.copyWith(page: style.page.copyWith(horizontalPadding: bodyPadding))
+        : style;
+    if (!available.isFinite || available <= 0 || (available == _layoutWidth && effectiveStyle == style)) {
       return this;
     }
-    final layout = _layoutFor(style, available, _screenHeight);
+    final layout = _layoutFor(effectiveStyle, available, _screenHeight);
     return DiaryPreviewResolvedStyle._(
-      style: style,
+      style: effectiveStyle,
       theme: theme,
       themed: themed,
       background: background,

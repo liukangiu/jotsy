@@ -5316,6 +5316,18 @@ abstract class AppLocalizations {
   /// **'Layout'**
   String get diaryTypographyLayoutSection;
 
+  /// Show mind map entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mind map entry'**
+  String get settingsShowMindMapEntry;
+
+  /// Show diary template suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show diary template suggestions'**
+  String get settingsShowTemplateSuggestions;
+
   /// Body layout: font size slider label.
   ///
   /// In en, this message translates to:

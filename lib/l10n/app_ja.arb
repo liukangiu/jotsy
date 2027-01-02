@@ -4226,6 +4226,14 @@
   "@diaryTypographyLayoutSection": {
     "description": "Body font & layout: layout values group title."
   },
+  "settingsShowMindMapEntry": "マインドマップの入口を表示",
+  "@settingsShowMindMapEntry": {
+    "description": "Show the mind map entry on new diaries."
+  },
+  "settingsShowTemplateSuggestions": "日記テンプレートのおすすめを表示",
+  "@settingsShowTemplateSuggestions": {
+    "description": "Show template suggestions on new diaries."
+  },
   "diaryTypographyFontSize": "文字サイズ",
   "@diaryTypographyFontSize": {
     "description": "Body layout: font size slider label."

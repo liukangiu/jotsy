@@ -38,6 +38,8 @@ class DiaryCreatePrefs {
     this.leaveAction = DiaryCreateLeaveAction.keepDraft,
     this.expandPublishPanel = true,
     this.autoLocation = true,
+    this.showMindMapEntry = true,
+    this.showTemplateSuggestions = true,
   });
 
   static const DiaryCreatePrefs defaults = DiaryCreatePrefs();
@@ -54,6 +56,8 @@ class DiaryCreatePrefs {
 
   /// 写日记时是否允许自动获取地点与天气（默认开；仅 Android 有定位与天气服务）。
   final bool autoLocation;
+  final bool showMindMapEntry;
+  final bool showTemplateSuggestions;
 
   /// 按返回时直接发表。
   bool get publishOnLeave => leaveAction == DiaryCreateLeaveAction.publish;
@@ -62,10 +66,14 @@ class DiaryCreatePrefs {
     DiaryCreateLeaveAction? leaveAction,
     bool? expandPublishPanel,
     bool? autoLocation,
+    bool? showMindMapEntry,
+    bool? showTemplateSuggestions,
   }) => DiaryCreatePrefs(
     leaveAction: leaveAction ?? this.leaveAction,
     expandPublishPanel: expandPublishPanel ?? this.expandPublishPanel,
     autoLocation: autoLocation ?? this.autoLocation,
+    showMindMapEntry: showMindMapEntry ?? this.showMindMapEntry,
+    showTemplateSuggestions: showTemplateSuggestions ?? this.showTemplateSuggestions,
   );
 
   /// 解析设置原文：空值、坏 JSON 或不是对象时为 [defaults]；每个字段单独
@@ -85,6 +93,8 @@ class DiaryCreatePrefs {
       leaveAction: DiaryCreateLeaveAction.fromStorage(node[_keyLeave]),
       expandPublishPanel: expand is bool ? expand : defaults.expandPublishPanel,
       autoLocation: autoLoc is bool ? autoLoc : defaults.autoLocation,
+      showMindMapEntry: node['show_mind_map_entry'] != false,
+      showTemplateSuggestions: node['show_template_suggestions'] != false,
     );
   }
 
@@ -97,6 +107,8 @@ class DiaryCreatePrefs {
       if (expandPublishPanel != defaults.expandPublishPanel)
         _keyExpandPublishPanel: expandPublishPanel,
       if (autoLocation != defaults.autoLocation) _keyAutoLocation: autoLocation,
+      if (!showMindMapEntry) 'show_mind_map_entry': false,
+      if (!showTemplateSuggestions) 'show_template_suggestions': false,
     };
     return json.isEmpty ? null : jsonEncode(json);
   }
@@ -106,9 +118,11 @@ class DiaryCreatePrefs {
       other is DiaryCreatePrefs &&
       other.leaveAction == leaveAction &&
       other.expandPublishPanel == expandPublishPanel &&
-      other.autoLocation == autoLocation;
+      other.autoLocation == autoLocation &&
+      other.showMindMapEntry == showMindMapEntry &&
+      other.showTemplateSuggestions == showTemplateSuggestions;
 
   @override
   int get hashCode =>
-      Object.hash(leaveAction, expandPublishPanel, autoLocation);
+      Object.hash(leaveAction, expandPublishPanel, autoLocation, showMindMapEntry, showTemplateSuggestions);
 }

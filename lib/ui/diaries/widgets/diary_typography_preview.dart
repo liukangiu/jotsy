@@ -66,10 +66,10 @@ class _DiaryTypographyPreviewState extends State<DiaryTypographyPreview> {
         ),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.l,
+        padding: EdgeInsets.fromLTRB(
+          widget.appearance.typography.horizontalPadding,
           AppSpacing.m,
-          AppSpacing.l,
+          widget.appearance.typography.horizontalPadding,
           AppSpacing.l,
         ),
         child: _buildContent(context, theme),

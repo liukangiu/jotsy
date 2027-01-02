@@ -163,3 +163,38 @@ class SettingsAutoLocationSwitch extends ConsumerWidget {
     );
   }
 }
+
+class SettingsCreateEntrySwitch extends ConsumerWidget {
+  const SettingsCreateEntrySwitch({
+    super.key,
+    required this.settingsService,
+    required this.mindMap,
+  });
+
+  final SettingsService settingsService;
+  final bool mindMap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled = ref.watch(diaryCreatePrefsProvider.select(
+      (prefs) => mindMap ? prefs.showMindMapEntry : prefs.showTemplateSuggestions,
+    ));
+    return SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      value: enabled,
+      title: Text(mindMap
+          ? l10n.settingsShowMindMapEntry
+          : l10n.settingsShowTemplateSuggestions),
+      onChanged: (value) {
+        final current = DiaryCreatePrefs.decode(settingsService.diaryCreatePrefsRaw);
+        unawaited(saveDiaryCreatePrefs(
+          settingsService,
+          mindMap
+              ? current.copyWith(showMindMapEntry: value)
+              : current.copyWith(showTemplateSuggestions: value),
+        ));
+      },
+    );
+  }
+}

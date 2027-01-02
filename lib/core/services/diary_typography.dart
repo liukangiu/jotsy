@@ -21,6 +21,10 @@ class DiaryTypography {
   const DiaryTypography({
     this.fontId = bundledFontId,
     this.fontSize = defaultFontSize,
+    this.fontWeight = 400,
+    this.horizontalPadding = 20,
+    this.textLight,
+    this.textDark,
     this.lineHeight = defaultLineHeight,
     this.letterSpacing = defaultLetterSpacing,
     this.paragraphSpacing = defaultParagraphSpacing,
@@ -72,6 +76,10 @@ class DiaryTypography {
   /// [bundledFontId]、[systemFontId] 或导入字体的 id。
   final String fontId;
   final double fontSize;
+  final double fontWeight;
+  final double horizontalPadding;
+  final int? textLight;
+  final int? textDark;
   final double lineHeight;
 
   /// 逻辑像素，直接作为 `TextStyle.letterSpacing`。
@@ -111,6 +119,10 @@ class DiaryTypography {
   DiaryTypography copyWith({
     String? fontId,
     double? fontSize,
+    double? fontWeight,
+    double? horizontalPadding,
+    ValueGetter<int?>? textLight,
+    ValueGetter<int?>? textDark,
     double? lineHeight,
     double? letterSpacing,
     double? paragraphSpacing,
@@ -121,6 +133,10 @@ class DiaryTypography {
     return DiaryTypography(
       fontId: _normalizeFontId(fontId ?? this.fontId),
       fontSize: normalizeFontSize(fontSize ?? this.fontSize),
+      fontWeight: _snap(fontWeight ?? this.fontWeight, 100, 900, 100, 400),
+      horizontalPadding: _snap(horizontalPadding ?? this.horizontalPadding, 8, 32, 2, 20),
+      textLight: textLight == null ? this.textLight : textLight(),
+      textDark: textDark == null ? this.textDark : textDark(),
       lineHeight: normalizeLineHeight(lineHeight ?? this.lineHeight),
       letterSpacing: normalizeLetterSpacing(
         letterSpacing ?? this.letterSpacing,
@@ -147,6 +163,10 @@ class DiaryTypography {
   Map<String, Object?> toJson() => <String, Object?>{
     'fontId': fontId,
     'fontSize': fontSize,
+    'fontWeight': fontWeight,
+    'horizontalPadding': horizontalPadding,
+    if (textLight != null) 'textLight': textLight,
+    if (textDark != null) 'textDark': textDark,
     'lineHeight': lineHeight,
     'letterSpacing': letterSpacing,
     'paragraphSpacing': paragraphSpacing,
@@ -164,12 +184,20 @@ class DiaryTypography {
       String value => double.tryParse(value) ?? fallback,
       _ => fallback,
     };
+    int? color(String key) {
+      final value = json[key];
+      return value is int && value >= 0 && value <= 0xFFFFFFFF ? value : null;
+    }
     final fontIdRaw = json['fontId'];
     final panguSpacingRaw = json['panguSpacing'];
     final applyFontToAppRaw = json['applyFontToApp'];
     return const DiaryTypography().copyWith(
       fontId: fontIdRaw is String ? fontIdRaw : bundledFontId,
       fontSize: read('fontSize', defaultFontSize),
+      fontWeight: read('fontWeight', 400),
+      horizontalPadding: read('horizontalPadding', 20),
+      textLight: () => color('textLight'),
+      textDark: () => color('textDark'),
       lineHeight: read('lineHeight', defaultLineHeight),
       letterSpacing: read('letterSpacing', defaultLetterSpacing),
       paragraphSpacing: read('paragraphSpacing', defaultParagraphSpacing),
@@ -281,6 +309,10 @@ class DiaryTypography {
     return other is DiaryTypography &&
         other.fontId == fontId &&
         other.fontSize == fontSize &&
+        other.fontWeight == fontWeight &&
+        other.horizontalPadding == horizontalPadding &&
+        other.textLight == textLight &&
+        other.textDark == textDark &&
         other.lineHeight == lineHeight &&
         other.letterSpacing == letterSpacing &&
         other.paragraphSpacing == paragraphSpacing &&
@@ -293,6 +325,10 @@ class DiaryTypography {
   int get hashCode => Object.hash(
     fontId,
     fontSize,
+    fontWeight,
+    horizontalPadding,
+    textLight,
+    textDark,
     lineHeight,
     letterSpacing,
     paragraphSpacing,
